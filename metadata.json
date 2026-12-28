@@ -1,0 +1,6 @@
+{
+  "name": "Duck Duck Goose — Santa Cruz 1996",
+  "description": "A cozy 1996 Santa Cruz point-and-click adventure mystery starring Father Eagle, Father O'Possum, and a very theatrical goose.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
