@@ -1,8 +1,13 @@
+import { RotateCcw } from 'lucide-react';
 import { ASSETS } from '../data/gameWorld';
 import type { ViewMode } from '../types/game';
 
+export type DeskBadgeKey = 'NEWSPAPER' | 'MAP' | 'BOARD' | 'PHONE' | 'INVENTORY';
+
 interface DeskHubProps {
   onOpen: (view: ViewMode) => void;
+  onRestart: () => void;
+  unreadBadges: Partial<Record<DeskBadgeKey, number>>;
   clueCount: number;
   boardLetterCount: number;
   unlockedLocationCount: number;
@@ -45,22 +50,6 @@ function MapIcon() {
       <path d="M22 36 L44 40 L74 52 L98 44" fill="none" stroke="#5b2c82" strokeWidth="5" strokeLinecap="round" strokeDasharray="6 6" />
       <path d="M59 10 C47 10 38 19 38 30 C38 45 59 64 59 64 C59 64 80 45 80 30 C80 19 71 10 59 10 Z" fill="#5b2c82" stroke="#18101c" strokeWidth="4.5" strokeLinejoin="round" />
       <circle cx="59" cy="30" r="9" fill="#f6efe0" stroke="#18101c" strokeWidth="3.5" />
-    </svg>
-  );
-}
-
-function CluesFolderIcon() {
-  return (
-    <svg viewBox="0 0 120 120" className="w-full h-full" aria-hidden="true">
-      <path d="M18 32 H50 L58 42 H106 V98 H18 Z" fill="#5b2c82" stroke="#18101c" strokeWidth="4.5" strokeLinejoin="round" />
-      <path d="M14 26 H46 L54 36 H100 V90 H14 Z" fill="#d9c08a" stroke="#18101c" strokeWidth="4.5" strokeLinejoin="round" />
-      <rect x="24" y="18" width="52" height="36" rx="3" transform="rotate(-4 50 36)" fill="#f6efe0" stroke="#18101c" strokeWidth="3.5" />
-      <rect x="40" y="20" width="44" height="30" rx="3" transform="rotate(5 62 35)" fill="#e2d1f0" stroke="#18101c" strokeWidth="3.5" />
-      <rect x="12" y="42" width="88" height="50" rx="7" fill="#ebd399" stroke="#18101c" strokeWidth="4.5" />
-      <circle cx="52" cy="65" r="13" fill="#b99ce0" stroke="#18101c" strokeWidth="4" />
-      <circle cx="48" cy="61" r="4" fill="#f6efe0" />
-      <line x1="62" y1="74" x2="73" y2="85" stroke="#18101c" strokeWidth="6.5" strokeLinecap="round" />
-      <line x1="62" y1="74" x2="73" y2="85" stroke="#5b2c82" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
@@ -153,6 +142,8 @@ function EvidenceBoardIcon() {
 
 export function DeskHub({
   onOpen,
+  onRestart,
+  unreadBadges,
   clueCount,
   boardLetterCount,
   unlockedLocationCount,
@@ -161,44 +152,38 @@ export function DeskHub({
   inventoryCount,
   hintMessage,
 }: DeskHubProps) {
-  const icons = [
+  const newspaperBadge = unreadBadges.NEWSPAPER ?? 0;
+
+  const icons: {
+    id: DeskBadgeKey;
+    label: string;
+    sub: string;
+    icon: React.ReactNode;
+    onClick: () => void;
+  }[] = [
     {
-      id: 'newspaper',
-      label: 'Newspaper',
-      sub: 'Front Page',
-      icon: <NewspaperIcon />,
-      onClick: () => onOpen('NEWSPAPER'),
-    },
-    {
-      id: 'map',
+      id: 'MAP',
       label: 'Map',
       sub: `${unlockedLocationCount}/${totalLocations} Spots`,
       icon: <MapIcon />,
       onClick: () => onOpen('MAP'),
     },
     {
-      id: 'clues',
-      label: 'Clues',
-      sub: `${clueCount} Logged`,
-      icon: <CluesFolderIcon />,
-      onClick: () => onOpen('CLUES'),
-    },
-    {
-      id: 'board',
+      id: 'BOARD',
       label: 'Evidence Board',
-      sub: `${boardLetterCount} ${boardLetterCount === 1 ? 'Letter' : 'Letters'}`,
+      sub: `${clueCount} Clues · ${boardLetterCount} ${boardLetterCount === 1 ? 'Ltr' : 'Ltrs'}`,
       icon: <EvidenceBoardIcon />,
       onClick: () => onOpen('BOARD'),
     },
     {
-      id: 'phone',
+      id: 'PHONE',
       label: 'Telephone',
       sub: `${savedNumberCount} Lines`,
       icon: <TelephoneIcon />,
       onClick: () => onOpen('PHONE'),
     },
     {
-      id: 'inventory',
+      id: 'INVENTORY',
       label: 'INVENTORY',
       sub: `${inventoryCount} ${inventoryCount === 1 ? 'Item' : 'Items'}`,
       icon: <InventorySatchelIcon />,
@@ -223,47 +208,100 @@ export function DeskHub({
         }}
       />
 
-      {/* Top Logo Title Centerpiece (User's transparent PNG logo!) */}
-      <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 flex flex-col items-center">
-        <div
-          className="w-full max-w-[460px] sm:max-w-[540px] select-none"
-          style={{
-            filter:
-              'drop-shadow(0 0 18px rgba(246, 239, 224, 0.45)) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.65))',
-          }}
-        >
-          <img
-            src={ASSETS.logo}
-            alt="Duck Duck Goose"
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block"
-          />
+      {/* Header bar: Restart Game (left) + Episode Case Newspaper button (right, clearing mute icon) */}
+      <div className="relative z-10 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4">
+        <div className="flex items-center justify-between gap-2 pr-11 sm:pr-12">
+          <button
+            onClick={onRestart}
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#18120e]/85 hover:bg-[#5b2c82] text-[#f6efe0] border-2 border-[#e9d9b4]/55 shadow-[0_3px_0_rgba(0,0,0,0.55)] text-xs font-bold tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Restart<span className="hidden sm:inline"> Game</span>
+            </span>
+          </button>
+
+          <button
+            onClick={() => onOpen('NEWSPAPER')}
+            className="group relative inline-flex items-center gap-1.5 sm:gap-2.5 pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-xl bg-[#f6efe0]/95 hover:bg-[#e5d4f2] text-[#18101c] border-2 border-[#18101c] shadow-[3px_3px_0px_#5b2c82] transition-all cursor-pointer shrink-0 active:translate-y-0.5"
+            aria-label="Open Newspaper — Episode 1: The Case of the Missing Whale Head"
+          >
+            <div className="relative w-9 h-9 sm:w-11 sm:h-11 shrink-0 transition-transform duration-150 group-hover:scale-105">
+              <NewspaperIcon />
+              {newspaperBadge > 0 && (
+                <span
+                  aria-label={`${newspaperBadge} new ${newspaperBadge === 1 ? 'update' : 'updates'}`}
+                  className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-[#f97316] text-white border-2 border-[#18101c] shadow-[0_2px_0_#18101c] font-display font-extrabold text-[10px] leading-none flex items-center justify-center tabular-nums"
+                >
+                  {newspaperBadge > 9 ? '9+' : newspaperBadge}
+                </span>
+              )}
+            </div>
+            <div className="text-left leading-tight">
+              <span className="block font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#5b2c82] font-bold whitespace-nowrap">
+                <span className="sm:hidden">Ep. 1 · The Case</span>
+                <span className="hidden sm:inline">Episode 1 · The Case</span>
+              </span>
+              <span className="block font-display font-extrabold text-xs sm:text-sm text-[#18101c] whitespace-nowrap">
+                The Beacon
+              </span>
+            </div>
+          </button>
         </div>
-        <p className="mt-1 font-mono text-[11px] sm:text-xs tracking-[0.24em] uppercase text-[#f6efe0]/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
-          Santa Cruz, California · 1996
-        </p>
+
+        {/* Duck Duck Goose Logo */}
+        <div className="mt-2 sm:mt-1 flex flex-col items-center">
+          <div
+            className="w-full max-w-[420px] sm:max-w-[500px] select-none"
+            style={{
+              filter:
+                'drop-shadow(0 0 18px rgba(246, 239, 224, 0.45)) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.65))',
+            }}
+          >
+            <img
+              src={ASSETS.logo}
+              alt="Duck Duck Goose"
+              referrerPolicy="no-referrer"
+              className="w-full h-auto block"
+            />
+          </div>
+          <p className="mt-1 font-mono text-[11px] sm:text-xs tracking-[0.24em] uppercase text-[#f6efe0]/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+            Santa Cruz, California · 1996
+          </p>
+        </div>
       </div>
 
-      {/* 6 Desktop-style chunky cartoon app icons laid right on the desk blotter */}
-      <div className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 sm:px-8 py-5 flex items-center justify-center">
-        <div className="grid grid-cols-2 sm:grid-cols-3 items-start justify-items-center gap-x-6 gap-y-6 sm:gap-x-10 sm:gap-y-7 w-full">
-          {icons.map((item) => (
-            <button
-              key={item.id}
-              onClick={item.onClick}
-              className="desk-object-btn group flex flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f6efe0] w-full max-w-[146px]"
-            >
-              <div className="w-24 h-24 sm:w-28 sm:h-28 mb-2.5 drop-shadow-[0_12px_18px_rgba(0,0,0,0.55)] transition-transform duration-150 group-hover:-translate-y-1.5 group-hover:scale-105 group-active:scale-95">
-                {item.icon}
-              </div>
-              <span className="px-3 py-1 rounded-md bg-[#f6efe0] text-[#18101c] border-2 border-[#18101c] shadow-[3px_3px_0px_#5b2c82] font-display font-extrabold text-sm leading-none tracking-tight whitespace-nowrap group-hover:bg-[#e5d4f2] transition-colors">
-                {item.label}
-              </span>
-              <span className="mt-1.5 font-mono text-[11px] text-[#f6efe0]/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] whitespace-nowrap">
-                {item.sub}
-              </span>
-            </button>
-          ))}
+      {/* 4 Desktop-style chunky cartoon app icons laid right on the desk blotter (Map first!) */}
+      <div className="relative z-10 flex-1 w-full max-w-4xl mx-auto px-4 sm:px-8 py-4 flex items-center justify-center">
+        <div className="grid grid-cols-2 sm:grid-cols-4 items-start justify-items-center gap-x-6 gap-y-6 sm:gap-x-8 w-full">
+          {icons.map((item) => {
+            const badgeCount = unreadBadges[item.id] ?? 0;
+            return (
+              <button
+                key={item.id}
+                onClick={item.onClick}
+                className="desk-object-btn group flex flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f6efe0] w-full max-w-[152px]"
+              >
+                <div className="relative w-24 h-24 sm:w-28 sm:h-28 mb-2.5 drop-shadow-[0_12px_18px_rgba(0,0,0,0.55)] transition-transform duration-150 group-hover:-translate-y-1.5 group-hover:scale-105 group-active:scale-95">
+                  {item.icon}
+                  {badgeCount > 0 && (
+                    <span
+                      aria-label={`${badgeCount} new ${badgeCount === 1 ? 'update' : 'updates'}`}
+                      className="absolute -top-1.5 -right-1.5 min-w-7 h-7 px-1.5 rounded-full bg-[#f97316] text-white border-[2.5px] border-[#18101c] shadow-[0_3px_0_#18101c] font-display font-extrabold text-xs leading-none flex items-center justify-center tabular-nums"
+                    >
+                      {badgeCount > 9 ? '9+' : badgeCount}
+                    </span>
+                  )}
+                </div>
+                <span className="px-3 py-1 rounded-md bg-[#f6efe0] text-[#18101c] border-2 border-[#18101c] shadow-[3px_3px_0px_#5b2c82] font-display font-extrabold text-sm leading-none tracking-tight whitespace-nowrap group-hover:bg-[#e5d4f2] transition-colors">
+                  {item.label}
+                </span>
+                <span className="mt-1.5 font-mono text-[11px] text-[#f6efe0]/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] whitespace-nowrap">
+                  {item.sub}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

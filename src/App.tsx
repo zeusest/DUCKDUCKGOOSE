@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
-import { CluesView } from './components/CluesView';
-import { DeskHub } from './components/DeskHub';
+import { Volume2, VolumeX, X } from 'lucide-react';
+import { DeskHub, type DeskBadgeKey } from './components/DeskHub';
 import { EvidenceBoardView } from './components/EvidenceBoardView';
 import { FinaleView } from './components/FinaleView';
 import { InventoryView } from './components/InventoryView';
@@ -28,6 +27,7 @@ interface SaveState {
   boardLetters?: BoardLetterId[];
   unlockedLocations: LocationId[];
   savedNumbers: string[];
+  unreadBadges?: Partial<Record<DeskBadgeKey, number>>;
 }
 
 function loadSave(): SaveState | null {
@@ -56,6 +56,19 @@ function loadSave(): SaveState | null {
       savedNumbers: Array.isArray(parsed.savedNumbers)
         ? Array.from(new Set(['555-0100', '555-0142', '555-0196', '555-0188', ...parsed.savedNumbers]))
         : ['555-0100', '555-0142', '555-0196', '555-0188'],
+      unreadBadges: (() => {
+        if (!parsed.unreadBadges || typeof parsed.unreadBadges !== 'object') return {};
+        const rawBadges = parsed.unreadBadges as Record<string, number>;
+        const merged: Partial<Record<DeskBadgeKey, number>> = {
+          ...(rawBadges.NEWSPAPER ? { NEWSPAPER: rawBadges.NEWSPAPER } : {}),
+          ...(rawBadges.MAP ? { MAP: rawBadges.MAP } : {}),
+          ...(rawBadges.PHONE ? { PHONE: rawBadges.PHONE } : {}),
+          ...(rawBadges.INVENTORY ? { INVENTORY: rawBadges.INVENTORY } : {}),
+        };
+        const boardTotal = (rawBadges.BOARD ?? 0) + (rawBadges.CLUES ?? 0);
+        if (boardTotal > 0) merged.BOARD = boardTotal;
+        return merged;
+      })(),
     };
   } catch {
     return null;
@@ -76,6 +89,9 @@ export default function App() {
   );
   const [savedNumbers, setSavedNumbers] = useState<string[]>(
     existingSave?.savedNumbers ?? ['555-0100', '555-0142', '555-0196', '555-0188']
+  );
+  const [unreadBadges, setUnreadBadges] = useState<Partial<Record<DeskBadgeKey, number>>>(
+    existingSave?.unreadBadges ?? {}
   );
   const [activeLocationId, setActiveLocationId] = useState<LocationId>('days_market');
   const [initialDial, setInitialDial] = useState<string>('');
@@ -98,12 +114,13 @@ export default function App() {
         boardLetters,
         unlockedLocations,
         savedNumbers,
+        unreadBadges,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota issues
     }
-  }, [view, items, clues, boardLetters, unlockedLocations, savedNumbers]);
+  }, [view, items, clues, boardLetters, unlockedLocations, savedNumbers, unreadBadges]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -112,16 +129,33 @@ export default function App() {
     }, 3800);
   }, []);
 
+  const bumpBadge = useCallback((key: DeskBadgeKey) => {
+    setUnreadBadges((prev) => ({
+      ...prev,
+      [key]: (prev[key] ?? 0) + 1,
+    }));
+  }, []);
+
+  const clearBadge = useCallback((key: DeskBadgeKey) => {
+    setUnreadBadges((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }, []);
+
   const addItem = useCallback(
     (id: ItemId) => {
       setItems((prev) => {
         if (prev.includes(id)) return prev;
         playClueChime(muted);
         showToast(`Added to Satchel: ${ITEMS[id].shortLabel}`);
+        bumpBadge('INVENTORY');
         return [...prev, id];
       });
     },
-    [muted, showToast]
+    [bumpBadge, muted, showToast]
   );
 
   const addClue = useCallback(
@@ -129,11 +163,12 @@ export default function App() {
       setClues((prev) => {
         if (prev.includes(id)) return prev;
         playClueChime(muted);
-        showToast(`New Clue Logged!`);
+        showToast(`New Clue Added to Evidence Board!`);
+        bumpBadge('BOARD');
         return [...prev, id];
       });
     },
-    [muted, showToast]
+    [bumpBadge, muted, showToast]
   );
 
   const addBoardLetter = useCallback(
@@ -142,10 +177,11 @@ export default function App() {
         if (prev.includes(id)) return prev;
         playClueChime(muted);
         showToast(`Pinned to Evidence Board: Letter “${BOARD_LETTERS[id].letter}”`);
+        bumpBadge('BOARD');
         return [...prev, id];
       });
     },
-    [muted, showToast]
+    [bumpBadge, muted, showToast]
   );
 
   const unlockLocation = useCallback(
@@ -154,15 +190,23 @@ export default function App() {
         if (prev.includes(id)) return prev;
         playClueChime(muted);
         showToast(`Map Pin Unlocked: ${LOCATIONS[id].name}`);
+        bumpBadge('MAP');
         return [...prev, id];
       });
     },
-    [muted, showToast]
+    [bumpBadge, muted, showToast]
   );
 
-  const saveNumber = useCallback((num: string) => {
-    setSavedNumbers((prev) => (prev.includes(num) ? prev : [...prev, num]));
-  }, []);
+  const saveNumber = useCallback(
+    (num: string) => {
+      setSavedNumbers((prev) => {
+        if (prev.includes(num)) return prev;
+        bumpBadge('PHONE');
+        return [...prev, num];
+      });
+    },
+    [bumpBadge]
+  );
 
   const handleNpcTrigger = useCallback(
     (trigger: string) => {
@@ -228,11 +272,16 @@ export default function App() {
     setBoardLetters([]);
     setUnlockedLocations(INITIAL_LOCATIONS);
     setSavedNumbers(['555-0100', '555-0142', '555-0196', '555-0188']);
+    setUnreadBadges({});
     setActiveLocationId('days_market');
     setInitialDial('');
+    setPendingShownItem(null);
+    setOpenReveal(null);
     setView('DESK');
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('ddg_gaggle_stage_v2');
+      localStorage.removeItem('ddg_gaggle_unlocked_v1');
     } catch {
       // ignore
     }
@@ -242,6 +291,17 @@ export default function App() {
   const navigate = (next: ViewMode) => {
     playPaperFlip(muted);
     if (next !== 'PHONE') setInitialDial('');
+    if (next === 'CLUES') {
+      clearBadge('BOARD');
+    } else if (
+      next === 'NEWSPAPER' ||
+      next === 'MAP' ||
+      next === 'BOARD' ||
+      next === 'PHONE' ||
+      next === 'INVENTORY'
+    ) {
+      clearBadge(next);
+    }
     setView(next);
   };
 
@@ -275,16 +335,6 @@ export default function App() {
   return (
     <div className="h-screen w-full flex flex-col bg-[#16110e] text-[#f6efe0] overflow-hidden">
       <div className="absolute top-3 right-3 z-40 flex items-center gap-1.5">
-        {view === 'DESK' && (
-          <button
-            onClick={handleResetGame}
-            aria-label="Start fresh"
-            title="Start fresh"
-            className="p-2 rounded-lg bg-[#18120e]/75 hover:bg-[#5b2c82] text-[#e9d9b4] hover:text-white border border-[#e9d9b4]/25 transition-colors"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-        )}
         <button
           onClick={() => setMuted((m) => !m)}
           aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
@@ -300,6 +350,8 @@ export default function App() {
         {view === 'DESK' && (
           <DeskHub
             onOpen={navigate}
+            onRestart={handleResetGame}
+            unreadBadges={unreadBadges}
             clueCount={clues.length}
             boardLetterCount={boardLetters.length}
             unlockedLocationCount={unlockedLocations.length}
@@ -331,20 +383,14 @@ export default function App() {
               />
             )}
 
-            {view === 'CLUES' && (
-              <CluesView
-                onBack={() => navigate('DESK')}
-                clues={clues}
-                onGoToMap={() => navigate('MAP')}
-              />
-            )}
-
-            {view === 'BOARD' && (
+            {(view === 'BOARD' || view === 'CLUES') && (
               <EvidenceBoardView
+                key={view}
                 onBack={() => navigate('DESK')}
                 boardLetters={boardLetters}
                 clues={clues}
                 items={items}
+                initialTab={view === 'CLUES' ? 'clues' : 'board'}
                 onGoToInventory={() => navigate('INVENTORY')}
                 onGoToMap={() => navigate('MAP')}
               />

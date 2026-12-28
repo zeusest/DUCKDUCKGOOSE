@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Compass, Film, PackageOpen, X } from 'lucide-react';
-import { ASSETS, BOARD_LETTERS } from '../data/gameWorld';
+import { ArrowLeft, BookMarked, Compass, Film, PackageOpen, Sparkles, X } from 'lucide-react';
+import { ASSETS, BOARD_LETTERS, CLUES } from '../data/gameWorld';
 import type { BoardLetterId, ClueId, ItemId } from '../types/game';
 
 interface EvidenceBoardViewProps {
@@ -10,6 +10,7 @@ interface EvidenceBoardViewProps {
   items: ItemId[];
   onGoToInventory: () => void;
   onGoToMap: () => void;
+  initialTab?: 'board' | 'clues';
 }
 
 interface BoardCardDetail {
@@ -64,13 +65,16 @@ export function EvidenceBoardView({
   items,
   onGoToInventory,
   onGoToMap,
+  initialTab = 'board',
 }: EvidenceBoardViewProps) {
+  const [activeTab, setActiveTab] = useState<'board' | 'clues'>(initialTab);
   const [showStrings, setShowStrings] = useState(true);
   const [selectedPin, setSelectedPin] = useState<string | null>(null);
 
   const hasW = boardLetters.includes('letter_w');
   const hasVhs = items.includes('lost_boys_vhs');
   const hasHarbor = clues.includes('harbor_sighting') || clues.includes('vhs_goose_note');
+  const solved = clues.includes('play_title_solved');
 
   const letterWEntry = BOARD_LETTERS.letter_w;
 
@@ -198,25 +202,61 @@ export function EvidenceBoardView({
                 Evidence Board
               </h1>
               <p className="text-xs text-[#d9b875] tabular-nums">
-                {boardLetters.length} {boardLetters.length === 1 ? 'letter' : 'letters'} collected
+                {clues.length} of {Object.keys(CLUES).length} clues logged
                 <span aria-hidden="true" className="mx-1.5">·</span>
-                Santa Cruz, 1996
+                {boardLetters.length} {boardLetters.length === 1 ? 'letter' : 'letters'} collected
               </p>
             </div>
           </div>
 
+          {activeTab === 'board' && (
+            <button
+              onClick={() => setShowStrings((s) => !s)}
+              className={`px-3.5 py-2 rounded-lg border-2 border-[#18101c] text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                showStrings
+                  ? 'bg-[#b91c1c] text-[#f6efe0] shadow-[3px_3px_0px_#18101c]'
+                  : 'bg-[#f6efe0] text-[#18101c] shadow-[3px_3px_0px_#5b2c82]'
+              }`}
+            >
+              {showStrings ? 'Red String: On' : 'Red String: Off'}
+            </button>
+          )}
+        </div>
+
+        {/* Clean 2-tab switcher combining Corkboard & Case Notes (Clues) */}
+        <div
+          role="tablist"
+          aria-label="Evidence Board sections"
+          className="inline-flex self-start rounded-xl bg-[#241914] p-1 border-2 border-[#18101c] shadow-[3px_3px_0px_rgba(0,0,0,0.45)] gap-1"
+        >
           <button
-            onClick={() => setShowStrings((s) => !s)}
-            className={`px-3.5 py-2 rounded-lg border-2 border-[#18101c] text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              showStrings
-                ? 'bg-[#b91c1c] text-[#f6efe0] shadow-[3px_3px_0px_#18101c]'
-                : 'bg-[#f6efe0] text-[#18101c] shadow-[3px_3px_0px_#5b2c82]'
+            role="tab"
+            aria-selected={activeTab === 'board'}
+            onClick={() => setActiveTab('board')}
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-display font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'board'
+                ? 'bg-[#f6efe0] text-[#18101c] shadow-[2px_2px_0px_#5b2c82]'
+                : 'text-[#e9d9b4]/80 hover:text-[#f6efe0]'
             }`}
           >
-            {showStrings ? 'Red String: On' : 'Red String: Off'}
+            Corkboard ({boardLetters.length} {boardLetters.length === 1 ? 'Letter' : 'Letters'})
+          </button>
+          <button
+            role="tab"
+            aria-selected={activeTab === 'clues'}
+            onClick={() => setActiveTab('clues')}
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-display font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'clues'
+                ? 'bg-[#f6efe0] text-[#18101c] shadow-[2px_2px_0px_#5b2c82]'
+                : 'text-[#e9d9b4]/80 hover:text-[#f6efe0]'
+            }`}
+          >
+            Clues & Field Notes ({clues.length})
           </button>
         </div>
 
+        {activeTab === 'board' ? (
+        <>
         {/* Wooden-framed Corkboard Surface */}
         <div className="relative rounded-2xl p-3 sm:p-4 bg-[#4a2e19] border-[4px] border-[#18101c] shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
           {/* Inner brass corner tacks */}
@@ -490,9 +530,106 @@ export function EvidenceBoardView({
             </div>
           </div>
         ) : (
-          <p className="text-center text-xs text-[#e9d9b4]/80">
-            Click any pinned photo, tape, or letter on the corkboard to inspect the red-string connections.
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#e9d9b4]/85">
+            <span>
+              Click any pinned photo, tape, or letter on the corkboard to inspect the red-string connections.
+            </span>
+            <button
+              onClick={() => setActiveTab('clues')}
+              className="underline underline-offset-4 text-[#d9b875] hover:text-white font-semibold cursor-pointer"
+            >
+              Read all {clues.length} logged clues
+            </button>
+          </div>
+        )}
+        </>
+        ) : (
+          <section className="manila-surface text-[#2b2013] rounded-xl border-[3px] border-[#18101c] shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-5 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#2b2013]/20 pb-5 mb-6">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#6e501f] mb-1">
+                  St. Brendan’s Parish · Case File
+                </p>
+                <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#1e1916]">
+                  Clues & Field Notes
+                </h2>
+              </div>
+              <div className="font-mono text-xs text-[#6e501f] tabular-nums">
+                {clues.length} of {Object.keys(CLUES).length} clues logged
+              </div>
+            </div>
+
+            {/* Mystery thread anchor: The Goose's play title */}
+            <div className="mb-7 rounded-lg bg-[#23192c] text-[#f6efe0] p-5 border border-[#5b2c82]">
+              <div className="flex items-start gap-4">
+                <img
+                  src={ASSETS.theGoose}
+                  alt="The Goose"
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 rounded-lg object-cover object-top border border-[#9d7ec1]/60 shrink-0 bg-black"
+                />
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#d2bde8] mb-1">
+                    Open Question · Tonight’s Production
+                  </p>
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#f6efe0]">
+                    {solved
+                      ? '“The Phantom of Seabright: A Whale of a Tale”'
+                      : 'What is The Goose calling his midnight play?'}
+                  </h3>
+                  <p className="mt-1.5 text-xs sm:text-sm text-[#e9d9b4]/80 leading-relaxed">
+                    {solved
+                      ? 'Case closed — with applause! The Day’s Market whale head will be washed, polished, and bolted right back above Seabright Ave Sunday morning.'
+                      : 'Follow the trail from Day’s Market to Coastal Video, Santa Cruz Harbor, and the Rio Theatre to uncover opening night.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Clue entries */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {clues.map((clueId, idx) => {
+                const clue = CLUES[clueId];
+                return (
+                  <div
+                    key={clueId}
+                    className="paper-surface rounded-md border border-[#c8b691] p-4 shadow-xs"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-mono text-[#6e501f] mb-1.5">
+                      <span>
+                        {String(idx + 1).padStart(2, '0')}. {clue.tag}
+                      </span>
+                      <BookMarked className="w-3.5 h-3.5 text-[#5b2c82]" />
+                    </div>
+                    <h4 className="font-display font-bold text-lg text-[#1e1916] leading-snug mb-1">
+                      {clue.title}
+                    </h4>
+                    <p className="text-xs leading-relaxed text-[#3a3028] mb-2.5">
+                      {clue.summary}
+                    </p>
+                    <p className="font-mono text-[11px] text-[#5b2c82]">
+                      Source: {clue.source}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {clues.length < 3 && (
+              <div className="mt-6 pt-5 border-t border-[#2b2013]/15 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs sm:text-sm text-[#4e3b24] inline-flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#5b2c82]" />
+                  Tip: Inspect the empty whale mural at Day’s Market for your first big lead.
+                </p>
+                <button
+                  onClick={onGoToMap}
+                  className="px-4 py-2 rounded-lg bg-[#5b2c82] hover:bg-[#6d389a] text-[#f6efe0] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Open Santa Cruz Map
+                </button>
+              </div>
+            )}
+          </section>
         )}
       </div>
     </div>
