@@ -307,15 +307,15 @@ export function GaggleDoorGate({ onUnlock, onBackToMap }: GaggleDoorGateProps) {
   };
 
   return (
-    <div className="w-full h-full overflow-y-auto px-4 sm:px-6 py-5">
-      <div className="max-w-3xl mx-auto">
-        <div className="flex items-center justify-between gap-3 mb-4 pr-12">
+    <div className="w-full h-full overflow-y-auto px-3 sm:px-6 py-4">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex items-center justify-between gap-3 mb-3 pr-12">
           <button
             onClick={() => {
               stopCamera();
               onBackToMap();
             }}
-            className="inline-flex items-center gap-1.5 text-sm text-[#e9d9b4] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm text-[#e9d9b4] hover:text-white transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             Map
@@ -327,12 +327,12 @@ export function GaggleDoorGate({ onUnlock, onBackToMap }: GaggleDoorGateProps) {
 
         <div className="rounded-2xl border-[3.5px] border-[#18101c] shadow-[8px_8px_0px_#5b2c82] bg-[#2a1730] text-[#f6efe0] overflow-hidden">
           {/* Header plaque */}
-          <div className="px-6 py-5 border-b-2 border-[#e9d9b4]/15 bg-[#1f1024] flex items-center gap-4">
+          <div className="px-5 py-4 border-b-2 border-[#e9d9b4]/15 bg-[#1f1024] flex items-center gap-4">
             <img
               src={ASSETS.theGoose}
               alt="The Goose"
               referrerPolicy="no-referrer"
-              className="w-16 h-16 rounded-xl object-cover object-top border-2 border-[#e9c873] bg-black shrink-0"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover object-top border-2 border-[#e9c873] bg-black shrink-0"
             />
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#e9c873]">
@@ -341,15 +341,15 @@ export function GaggleDoorGate({ onUnlock, onBackToMap }: GaggleDoorGateProps) {
               <h1 className="font-display font-extrabold text-2xl sm:text-3xl leading-tight">
                 They Only Check Your Hand
               </h1>
-              <p className="text-xs sm:text-sm text-[#e9d9b4]/85 mt-1">
-                A brass peephole slides open—just wide enough for your hand! Pinch your thumb and index finger together like a <strong>goose beak</strong> and hold for one second.
+              <p className="text-xs sm:text-sm text-[#e9d9b4]/85 mt-0.5">
+                Look through the brass <strong>keyhole</strong> and hold your hand up—pinch your thumb and index finger together like a <strong>goose beak</strong> for one second.
               </p>
             </div>
           </div>
 
-          {/* Camera peephole viewport */}
-          <div className="p-5 sm:p-6 flex flex-col items-center gap-5">
-            <div className="relative w-full max-w-lg aspect-[4/3] rounded-xl overflow-hidden border-[3px] border-[#e9c873]/70 bg-[#120b16] flex items-center justify-center shadow-inner">
+          {/* Enlarged Camera Keyhole Viewport */}
+          <div className="p-4 sm:p-6 flex flex-col items-center gap-4">
+            <div className="relative w-full max-w-4xl h-[54vh] min-h-[360px] max-h-[580px] rounded-2xl overflow-hidden border-[3.5px] border-[#d9b875]/80 bg-[#120b16] flex items-center justify-center shadow-[inset_0_0_40px_rgba(0,0,0,0.85)]">
               {/* Video element is always mounted so ref is ready immediately inside click handler */}
               <video
                 ref={videoRef}
@@ -367,65 +367,136 @@ export function GaggleDoorGate({ onUnlock, onBackToMap }: GaggleDoorGateProps) {
                 }`}
               />
 
+              {/* Antique Brass Keyhole Cutout Layer */}
+              <svg
+                viewBox="0 0 800 560"
+                preserveAspectRatio="xMidYMid slice"
+                className="pointer-events-none absolute inset-0 w-full h-full z-10"
+                aria-hidden="true"
+              >
+                <defs>
+                  <radialGradient id="gaggleDoorPlate" cx="50%" cy="46%" r="65%">
+                    <stop offset="0%" stopColor="#261428" stopOpacity="0.96" />
+                    <stop offset="65%" stopColor="#160c18" stopOpacity="0.98" />
+                    <stop offset="100%" stopColor="#0b060d" stopOpacity="1" />
+                  </radialGradient>
+                </defs>
+
+                {/* Solid antique door plate with even-odd keyhole cutout */}
+                <path
+                  d="M0,0 H800 V560 H0 Z M312,327 A145,145 0 1,1 488,327 L536,510 Q538,522 526,522 L274,522 Q262,522 264,510 Z"
+                  fill="url(#gaggleDoorPlate)"
+                  fillRule="evenodd"
+                />
+
+                {/* Subtle outer escutcheon plate rim */}
+                <rect
+                  x="26"
+                  y="24"
+                  width="748"
+                  height="512"
+                  rx="22"
+                  fill="none"
+                  stroke="#8b6929"
+                  strokeOpacity="0.4"
+                  strokeWidth="3"
+                />
+
+                {/* Heavy beveled brass keyhole frame */}
+                <path
+                  d="M312,327 A145,145 0 1,1 488,327 L536,510 Q538,522 526,522 L274,522 Q262,522 264,510 Z"
+                  fill="none"
+                  stroke="#18101c"
+                  strokeWidth="22"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M312,327 A145,145 0 1,1 488,327 L536,510 Q538,522 526,522 L274,522 Q262,522 264,510 Z"
+                  fill="none"
+                  stroke="#b58838"
+                  strokeWidth="12"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M312,327 A145,145 0 1,1 488,327 L536,510 Q538,522 526,522 L274,522 Q262,522 264,510 Z"
+                  fill="none"
+                  stroke={signalActive ? '#4ade80' : '#f0d386'}
+                  strokeWidth="3.5"
+                  strokeLinejoin="round"
+                />
+
+                {/* Four antique brass screw rivets */}
+                {[
+                  [56, 54],
+                  [744, 54],
+                  [56, 506],
+                  [744, 506],
+                ].map(([cx, cy]) => (
+                  <g key={`${cx}-${cy}`}>
+                    <circle cx={cx} cy={cy} r="9" fill="#8b6929" stroke="#18101c" strokeWidth="2.5" />
+                    <line x1={cx - 5} y1={cy - 3} x2={cx + 5} y2={cy + 3} stroke="#2a170a" strokeWidth="2" />
+                  </g>
+                ))}
+              </svg>
+
               {phase === 'intro' && (
-                <div className="p-6 text-center flex flex-col items-center gap-3 relative z-10">
-                  <div className="w-16 h-16 rounded-full bg-[#5b2c82] border-2 border-[#e9c873] flex items-center justify-center">
+                <div className="p-6 text-center flex flex-col items-center gap-3 relative z-20 max-w-[260px]">
+                  <div className="w-16 h-16 rounded-full bg-[#5b2c82] border-2 border-[#e9c873] flex items-center justify-center shadow-lg">
                     <Hand className="w-8 h-8 text-[#f6efe0]" />
                   </div>
-                  <p className="font-display font-bold text-lg">
-                    Peephole Security Check
+                  <p className="font-display font-bold text-lg drop-shadow">
+                    Keyhole Security Check
                   </p>
-                  <p className="text-xs text-[#e9d9b4]/80 max-w-xs leading-relaxed">
-                    Uses MediaPipe Hand Landmarker right in your browser (video stays private on your device).
-                    Or use the secret knock if you’re without a camera.
+                  <p className="text-xs text-[#e9d9b4]/90 leading-relaxed drop-shadow">
+                    Hold your hand up to the brass keyhole. Video stays private right in your browser—or use the secret knock anytime.
                   </p>
                 </div>
               )}
 
               {phase === 'opening_cam' && (
-                <div className="p-6 text-center flex flex-col items-center gap-3 relative z-10">
+                <div className="p-6 text-center flex flex-col items-center gap-3 relative z-20">
                   <Loader2 className="w-8 h-8 text-[#e9c873] animate-spin" />
-                  <p className="font-display font-bold text-lg">
-                    Opening peephole camera…
+                  <p className="font-display font-bold text-lg drop-shadow">
+                    Opening keyhole camera…
                   </p>
                 </div>
               )}
 
               {phase === 'error' && (
-                <div className="p-6 text-center flex flex-col items-center gap-2 relative z-10">
+                <div className="p-6 text-center flex flex-col items-center gap-2 relative z-20 max-w-[260px]">
                   <p className="font-display font-bold text-lg text-[#fca5a5]">
                     Camera didn’t open
                   </p>
-                  <p className="text-xs text-[#e9d9b4]/85 max-w-xs leading-relaxed">
+                  <p className="text-xs text-[#e9d9b4]/90 leading-relaxed">
                     {errorMsg}
                   </p>
                 </div>
               )}
 
               {phase === 'granted' && (
-                <div className="p-6 text-center flex flex-col items-center gap-2 relative z-10">
+                <div className="p-6 text-center flex flex-col items-center gap-2 relative z-20">
                   <p className="font-mono text-xs uppercase tracking-widest text-[#4ade80]">
-                    HONK! Password Accepted
+                    HONK! Hand Signal Accepted
                   </p>
                   <p className="font-display font-extrabold text-2xl">
-                    Welcome to the Lounge!
+                    Unlocking the Door…
                   </p>
                 </div>
               )}
 
-              {/* Live status badge over active peephole */}
+              {/* Live status badge positioned cleanly at top center */}
               {phase === 'scanning' && (
                 <div
-                  className={`absolute top-3 left-3 z-20 px-3 py-1 rounded-md border-2 border-[#18101c] font-mono text-[11px] font-bold ${
+                  className={`absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-md border-2 border-[#18101c] font-mono text-xs font-bold whitespace-nowrap shadow-lg ${
                     modelError
                       ? 'bg-[#b91c1c] text-[#f6efe0]'
                       : !modelReady
-                        ? 'bg-[#18101c]/90 text-[#e9c873]'
+                        ? 'bg-[#18101c]/92 text-[#e9c873]'
                         : signalActive
                           ? 'bg-[#16a34a] text-[#f6efe0]'
                           : handSeen
                             ? 'bg-[#e9c873] text-[#18101c]'
-                            : 'bg-[#18101c]/90 text-[#e9d9b4]'
+                            : 'bg-[#18101c]/92 text-[#e9d9b4]'
                   }`}
                 >
                   {modelError
@@ -436,12 +507,12 @@ export function GaggleDoorGate({ onUnlock, onBackToMap }: GaggleDoorGateProps) {
                         ? 'Goose Beak detected! Hold…'
                         : handSeen
                           ? 'Pinch thumb + index finger'
-                          : 'Show your hand to the camera'}
+                          : 'Show your hand inside the keyhole'}
                 </div>
               )}
 
               {modelError && phase === 'scanning' && (
-                <div className="absolute bottom-3 inset-x-3 z-20 rounded-lg bg-[#18101c]/92 border border-[#fca5a5]/50 px-3 py-2 text-[11px] text-[#fca5a5] text-center">
+                <div className="absolute bottom-3 inset-x-6 z-20 rounded-lg bg-[#18101c]/94 border border-[#fca5a5]/50 px-3 py-2 text-[11px] text-[#fca5a5] text-center">
                   {modelError}
                 </div>
               )}
@@ -449,7 +520,7 @@ export function GaggleDoorGate({ onUnlock, onBackToMap }: GaggleDoorGateProps) {
 
             {/* Hold-to-unlock progress bar */}
             {phase === 'scanning' && modelReady && (
-              <div className="w-full max-w-lg">
+              <div className="w-full max-w-4xl">
                 <div className="h-3.5 w-full rounded-full bg-[#120b16] border-2 border-[#18101c] overflow-hidden">
                   <div
                     className="h-full bg-[#4ade80] transition-[width] duration-75"
@@ -467,7 +538,7 @@ export function GaggleDoorGate({ onUnlock, onBackToMap }: GaggleDoorGateProps) {
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#5b2c82] hover:bg-[#6d389a] text-[#f6efe0] border-2 border-[#18101c] shadow-[0_4px_0_#18101c] font-bold text-sm transition-transform active:translate-y-0.5 cursor-pointer"
                 >
                   <Camera className="w-4 h-4" />
-                  {phase === 'error' ? 'Try Camera Again' : 'Open Peephole Camera'}
+                  {phase === 'error' ? 'Try Camera Again' : 'Open Keyhole Camera'}
                 </button>
               )}
 
