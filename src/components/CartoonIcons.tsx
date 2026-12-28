@@ -191,6 +191,32 @@ export function GaggleLodgeIcon({ className = 'w-full h-full' }: { className?: s
   );
 }
 
+export function TrainTrestlesIcon({ className = 'w-full h-full' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
+      {/* Extruded purple shadow */}
+      <rect x="18" y="24" width="88" height="76" rx="10" fill="#3a1a55" stroke="#18101c" strokeWidth="4.5" />
+      {/* Sky & sandy beach tile */}
+      <rect x="12" y="18" width="88" height="76" rx="10" fill="#e9d9b4" stroke="#18101c" strokeWidth="4.5" />
+      {/* San Lorenzo river strip */}
+      <path d="M14 68 Q40 60 64 70 T98 66 V92 H14 Z" fill="#5aa8bd" stroke="#18101c" strokeWidth="3" />
+      {/* Heavy railroad bridge deck */}
+      <rect x="12" y="42" width="88" height="10" rx="2" fill="#495057" stroke="#18101c" strokeWidth="4" />
+      {/* Steel/timber trestle criss-cross truss legs */}
+      <line x1="26" y1="52" x2="22" y2="82" stroke="#18101c" strokeWidth="5" strokeLinecap="round" />
+      <line x1="42" y1="52" x2="46" y2="82" stroke="#18101c" strokeWidth="5" strokeLinecap="round" />
+      <line x1="26" y1="56" x2="44" y2="76" stroke="#18101c" strokeWidth="3" />
+      <line x1="42" y1="56" x2="24" y2="76" stroke="#18101c" strokeWidth="3" />
+      <line x1="68" y1="52" x2="64" y2="82" stroke="#18101c" strokeWidth="5" strokeLinecap="round" />
+      <line x1="84" y1="52" x2="88" y2="82" stroke="#18101c" strokeWidth="5" strokeLinecap="round" />
+      <line x1="68" y1="56" x2="86" y2="76" stroke="#18101c" strokeWidth="3" />
+      <line x1="84" y1="56" x2="66" y2="76" stroke="#18101c" strokeWidth="3" />
+      {/* Little metallic gold spray paint glint underneath the bridge! */}
+      <circle cx="56" cy="70" r="6" fill="#f5c542" stroke="#18101c" strokeWidth="2.5" />
+    </svg>
+  );
+}
+
 export function LocationCartoonIcon({
   id,
   className = 'w-full h-full',
@@ -213,6 +239,8 @@ export function LocationCartoonIcon({
       return <GaggleLodgeIcon className={className} />;
     case 'boardwalk':
       return <BoardwalkIcon className={className} />;
+    case 'train_trestles':
+      return <TrainTrestlesIcon className={className} />;
     case 'west_cliff':
       return <WestCliffIcon className={className} />;
   }

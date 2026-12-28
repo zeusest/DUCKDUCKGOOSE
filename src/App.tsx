@@ -47,7 +47,7 @@ function loadSave(): SaveState | null {
       savedLetters.push('letter_w');
     }
     return {
-      items: parsed.items as ItemId[],
+      items: Array.from(new Set([...INITIAL_ITEMS, ...(parsed.items as ItemId[])])),
       clues: parsed.clues as ClueId[],
       boardLetters: savedLetters,
       unlockedLocations: Array.isArray(parsed.unlockedLocations)

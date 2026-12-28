@@ -30,13 +30,23 @@ export const ASSETS = {
   gaggleWhaleRoom: '/src/assets/images/gaggle_whale_room_1798495412908.jpg',
 } as const;
 
-export const INITIAL_ITEMS: ItemId[] = ['rosary_pass', 'spare_quarter'];
+export const INITIAL_ITEMS: ItemId[] = [
+  'rosary_pass',
+  'spare_quarter',
+  'banana',
+  'balloon',
+  'newspapers',
+  'swim_goggles',
+  'flour_paste',
+];
 export const INITIAL_CLUES: ClueId[] = ['whale_vanished'];
 export const INITIAL_LOCATIONS: LocationId[] = [
   'days_market',
   'video_store',
   'record_store',
   'gaggle_lodge',
+  'boardwalk',
+  'train_trestles',
 ];
 
 export const NPCS: Record<NpcId, NpcProfile> = {
@@ -211,6 +221,78 @@ export const ITEMS: Record<ItemId, InventoryItem> = {
     opossumBanter:
       'Well now, let’s hope there’s a seat cushion. Me tail goes numb on velvet fold-outs.',
     icon: 'token',
+  },
+  banana: {
+    id: 'banana',
+    name: 'Curved Yellow Banana',
+    shortLabel: 'Banana',
+    description:
+      'One ripe, suspiciously curved banana—about the exact shape of a Venetian plague-doctor beak.',
+    eagleBanter:
+      'High in potassium, and surprisingly high in theatrical beak potential.',
+    opossumBanter:
+      'Hands off me lunch, Eagle! Wait… ye’re *not* gonna eat it, are ye?',
+    icon: 'banana',
+  },
+  balloon: {
+    id: 'balloon',
+    name: 'Unpopped Party Balloon',
+    shortLabel: 'Balloon',
+    description:
+      'A bright rubber balloon found tucked by the boardwalk breeze. Blow it up for a classic papier-mâché mold!',
+    eagleBanter:
+      'Sturdy base for a round head shape. Let’s try not to let O’Possum’s whiskers pop it.',
+    opossumBanter:
+      'I promise nothing! One sneeze and we’re back to square one.',
+    icon: 'balloon',
+  },
+  newspapers: {
+    id: 'newspapers',
+    name: 'Torn Newspaper Strips',
+    shortLabel: 'Newspapers',
+    description:
+      'Yesterday’s Santa Cruz Beacon ripped into neat soggy-ready ribbons—headlines, crosswords, and local tide charts included.',
+    eagleBanter:
+      'Nothing disguises a detective quite like the Seabright classifieds.',
+    opossumBanter:
+      'Look, me pancake recipe’s still readable right on the forehead strip!',
+    icon: 'newspapers',
+  },
+  swim_goggles: {
+    id: 'swim_goggles',
+    name: 'Beach Swimming Goggles',
+    shortLabel: 'Swim Goggles',
+    description:
+      'Slightly sandy teal goggles rescued from the Santa Cruz shoreline. Just the right shape for dramatic Venetian mask eyeholes.',
+    eagleBanter:
+      'Keeps out saltwater, fog, and overly suspicious doorman geese.',
+    opossumBanter:
+      'Oh, ye’ll look *dead* mysterious peeking through those tinted lenses!',
+    icon: 'goggles',
+  },
+  flour_paste: {
+    id: 'flour_paste',
+    name: 'Gooey Flour Paste',
+    shortLabel: 'Paste',
+    description:
+      'A mason jar of sticky flour-and-water glue mixed fresh for papier-mâché crafting. Smells like elementary school art class.',
+    eagleBanter:
+      'Equal parts flour, warm water, and classic ’90s adventure game logic.',
+    opossumBanter:
+      'Don’t lick the spoon, Eagle—last time me tongue stuck to the hymnal.',
+    icon: 'paste',
+  },
+  gold_spray_paint: {
+    id: 'gold_spray_paint',
+    name: 'Can of Gold Spray Paint',
+    shortLabel: 'Gold Spray Paint',
+    description:
+      'Found tucked under the Santa Cruz train trestles! One rattle of this metallic gold can gives a papier-mâché beak mask true Venetian flair.',
+    eagleBanter:
+      'Shake well. Nothing says “totally legitimate member of the G.O.G.” like metallic gold.',
+    opossumBanter:
+      'Mind yer collar, Eagle! Last time I held a rattle can I accidentally gilded me left sneaker.',
+    icon: 'spray_paint',
   },
 };
 
@@ -483,14 +565,15 @@ export const LOCATIONS: Record<LocationId, GameLocation> = {
   },
   boardwalk: {
     id: 'boardwalk',
-    name: 'Santa Cruz Beach Boardwalk',
+    name: 'The Boardwalk',
     neighborhood: 'West Side',
     placesQuery: 'Santa Cruz Beach Boardwalk CA',
     tagline: 'Roller coaster lights, cotton candy, and salt spray',
     description:
-      'The Giant Dipper clatters above the arcade bells. Rumor says the Goose borrowed a roll of prize tickets for his intermission raffle.',
+      'The Giant Dipper clatters above the arcade bells right beside the beach. Rumor says the Goose borrowed a roll of prize tickets for his intermission raffle.',
     sceneTint: '#633329',
-    unlockHint: 'Follow the trail from the Rio Theatre.',
+    startsUnlocked: true,
+    unlockHint: 'Already open at the bottom of Midtown!',
     hotspots: [
       {
         id: 'boardwalk_flyer',
@@ -501,6 +584,41 @@ export const LOCATIONS: Record<LocationId, GameLocation> = {
           'Pinned right beside a faded Lost Boys postcard: “TONIGHT AT MIDNIGHT — ALL WHALES RETURNED UNHARMED.”',
         opossumLine:
           'Well thank goodness! The folks at Day’s Market can rest easy.',
+      },
+    ],
+  },
+  train_trestles: {
+    id: 'train_trestles',
+    name: 'Train Trestles',
+    neighborhood: 'Harbor',
+    placesQuery: 'San Lorenzo River Railroad Trestle Santa Cruz CA',
+    tagline: 'Wooden railroad bridge above the sandy beach & river mouth',
+    description:
+      'Sunlight slashes through the heavy trestle beams above the San Lorenzo river mouth. A few theatrical feathers—and something shiny—glint right underneath the arches.',
+    sceneTint: '#3d3326',
+    startsUnlocked: true,
+    unlockHint: 'Already open at the bottom of Midtown!',
+    hotspots: [
+      {
+        id: 'trestles_spray_can',
+        label: 'Look Under the Train Trestles',
+        xPercent: 48,
+        yPercent: 60,
+        eagleLine:
+          'Score—a nearly full can of metallic Gold Spray Paint tucked behind a piling! Just what our papier-mâché beak mask needs.',
+        opossumLine:
+          'Oh, we’ll be the shiniest faux-geese in all of Santa Cruz, Eagle! Into the satchel it goes!',
+        grantsItem: 'gold_spray_paint',
+      },
+      {
+        id: 'trestles_river_view',
+        label: 'Check the River Mouth',
+        xPercent: 74,
+        yPercent: 38,
+        eagleLine:
+          'Quiet view straight across to the Giant Dipper. The whole town feels like a postcard from ’96.',
+        opossumLine:
+          'Nothing beats sea breeze and creaky old bridge timbers.',
       },
     ],
   },

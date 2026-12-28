@@ -8,6 +8,7 @@ export type LocationId =
   | 'rio_theatre'
   | 'gaggle_lodge'
   | 'boardwalk'
+  | 'train_trestles'
   | 'west_cliff';
 
 export type NpcId = 'barnaby' | 'ricky' | 'otis' | 'salty' | 'goose';
@@ -40,7 +41,13 @@ export type ItemId =
   | 'whale_flyer'
   | 'lost_boys_vhs'
   | 'goose_folded_note'
-  | 'brass_harbor_token';
+  | 'brass_harbor_token'
+  | 'banana'
+  | 'balloon'
+  | 'newspapers'
+  | 'swim_goggles'
+  | 'flour_paste'
+  | 'gold_spray_paint';
 
 export interface GameLocation {
   id: LocationId;
@@ -81,7 +88,19 @@ export interface InventoryItem {
   description: string;
   eagleBanter: string;
   opossumBanter: string;
-  icon: 'rosary' | 'coin' | 'flyer' | 'vhs' | 'note' | 'token';
+  icon:
+    | 'rosary'
+    | 'coin'
+    | 'flyer'
+    | 'vhs'
+    | 'note'
+    | 'token'
+    | 'banana'
+    | 'balloon'
+    | 'newspapers'
+    | 'goggles'
+    | 'paste'
+    | 'spray_paint';
   canOpen?: boolean;
   openGrantsItem?: ItemId;
   openGrantsClue?: ClueId;
