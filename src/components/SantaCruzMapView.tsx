@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { LOCATIONS } from '../data/gameWorld';
 import type { LocationId } from '../types/game';
-import { DeLaveagaIcon, LocationCartoonIcon } from './CartoonIcons';
+import { LocationCartoonIcon } from './CartoonIcons';
 
 type PanelId = 'west' | 'midtown' | 'east';
 
@@ -201,11 +201,14 @@ export function SantaCruzMapView({
   const [activePanel, setActivePanel] = useState<PanelId>('midtown');
   const [showAll, setShowAll] = useState(false);
   const [canScrollUp, setCanScrollUp] = useState(true);
+  const [eastCanScrollUp, setEastCanScrollUp] = useState(true);
   const [notice, setNotice] = useState<{ title: string; body: string } | null>(null);
 
   const midtownScrollRef = useRef<HTMLDivElement | null>(null);
+  const eastScrollRef = useRef<HTMLDivElement | null>(null);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const hasAutoScrolledRef = useRef(false);
+  const hasEastAutoScrolledRef = useRef(false);
 
   const allLocationIds = Object.keys(LOCATIONS) as LocationId[];
   const panelIndex = PANEL_ORDER.indexOf(activePanel);
@@ -220,20 +223,37 @@ export function SantaCruzMapView({
     hasAutoScrolledRef.current = true;
   }, [activePanel]);
 
+  // Start East Side instantly scrolled at the bottom (Harbor & Lighthouse), ready to scroll up to Order of the Gaggle!
+  useEffect(() => {
+    if (activePanel !== 'east' || hasEastAutoScrolledRef.current) return;
+    const el = eastScrollRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+    setEastCanScrollUp(el.scrollTop > 40);
+    hasEastAutoScrolledRef.current = true;
+  }, [activePanel]);
+
   const handleMidtownScroll = useCallback(() => {
     const el = midtownScrollRef.current;
     if (!el) return;
     setCanScrollUp(el.scrollTop > 40);
   }, []);
 
-  const scrollMidtownUp = useCallback(() => {
-    const el = midtownScrollRef.current;
+  const handleEastScroll = useCallback(() => {
+    const el = eastScrollRef.current;
+    if (!el) return;
+    setEastCanScrollUp(el.scrollTop > 40);
+  }, []);
+
+  const scrollActivePanelUp = useCallback(() => {
+    const el =
+      activePanel === 'east' ? eastScrollRef.current : midtownScrollRef.current;
     if (!el) return;
     el.scrollTo({
-      top: Math.max(0, el.scrollTop - 360),
+      top: Math.max(0, el.scrollTop - 420),
       behavior: 'smooth',
     });
-  }, []);
+  }, [activePanel]);
 
   const goPanel = useCallback((next: PanelId) => {
     setActivePanel(next);
@@ -373,16 +393,18 @@ export function SantaCruzMapView({
               </span>
             </div>
 
-            {/* Tappable indicator showing players they can scroll up Midtown for more stops */}
-            {activePanel === 'midtown' && canScrollUp && !notice && (
-              <button
-                onClick={scrollMidtownUp}
-                className="absolute top-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#5b2c82] hover:bg-[#6d389a] text-[#f6efe0] border-2 border-[#18101c] shadow-[0_3px_0_#18101c] font-body font-bold text-[11px] whitespace-nowrap cursor-pointer transition-transform active:translate-y-0.5"
-              >
-                <ChevronUp className="w-3.5 h-3.5 animate-bounce" />
-                Scroll up for more spots
-              </button>
-            )}
+            {/* Tappable indicator showing players they can scroll up Midtown or East Side for more stops */}
+            {((activePanel === 'midtown' && canScrollUp) ||
+              (activePanel === 'east' && eastCanScrollUp)) &&
+              !notice && (
+                <button
+                  onClick={scrollActivePanelUp}
+                  className="absolute top-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#5b2c82] hover:bg-[#6d389a] text-[#f6efe0] border-2 border-[#18101c] shadow-[0_3px_0_#18101c] font-body font-bold text-[11px] whitespace-nowrap cursor-pointer transition-transform active:translate-y-0.5"
+                >
+                  <ChevronUp className="w-3.5 h-3.5 animate-bounce" />
+                  Scroll up for more spots
+                </button>
+              )}
 
             {/* Locked-spot / landmark info popover */}
             {notice && (
@@ -477,28 +499,37 @@ export function SantaCruzMapView({
                 <MontereyBayFooter />
               </div>
 
-              {/* PANEL 2: MIDTOWN (Vertical scroll: Monterey Bay bottom → Seabright Ave → DeLaveaga top!) */}
+              {/* PANEL 2: MIDTOWN (Vertical scroll: Monterey Bay → Seabright → Rio Theatre → DeLaveaga Disc Golf → The Mystery Spot!) */}
               <div
                 ref={midtownScrollRef}
                 onScroll={handleMidtownScroll}
                 className="w-1/3 h-full overflow-y-auto overflow-x-hidden bg-[#d5e5be] relative"
               >
-                <div className="relative w-full min-h-[1160px] flex flex-col justify-between">
-                  {/* Soft rolling hills near DeLaveaga at top */}
+                <div className="relative w-full min-h-[1680px] flex flex-col justify-between">
+                  {/* Layered Santa Cruz Mountains & rolling hills across upper Midtown */}
                   <svg
-                    viewBox="0 0 400 320"
-                    className="absolute top-0 inset-x-0 w-full h-80 pointer-events-none"
+                    viewBox="0 0 400 760"
+                    className="absolute top-0 inset-x-0 w-full h-[760px] pointer-events-none"
                     preserveAspectRatio="none"
                     aria-hidden="true"
                   >
-                    <path d="M0,0 H400 V240 Q280,170 170,220 T0,190 Z" fill="#b7d099" />
-                    <path d="M0,180 Q95,90 190,190 T400,150 V320 H0 Z" fill="#c7dca9" />
+                    {/* Deep mountain backdrop around The Mystery Spot */}
+                    <path d="M0,0 H400 V340 Q315,240 215,305 T0,260 Z" fill="#92b67c" />
+                    {/* High mountain peaks */}
+                    <polygon points="-10,235 85,78 195,235" fill="#7da36b" />
+                    <polygon points="210,245 315,92 415,245" fill="#7da36b" />
+                    <polygon points="80,260 205,112 330,260" fill="#89ae74" />
+                    {/* Mid rolling hills around DeLaveaga Disc Golf Course */}
+                    <path d="M0,330 Q105,220 220,330 T400,295 V540 H0 Z" fill="#a8c98c" />
+                    <path d="M0,470 Q130,360 250,485 T400,435 V760 H0 Z" fill="#b7d49c" />
+                    {/* Soft fade back into Midtown meadow */}
+                    <path d="M0,620 Q120,545 235,640 T400,600 V760 H0 Z" fill="#c7dca9" />
                   </svg>
 
-                  {/* Continuous Seabright Ave dashed highway running Monterey Bay → DeLaveaga */}
+                  {/* Continuous Seabright Ave / Branciforte Dr winding road all the way up into the mountains */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[130px] bottom-[90px] w-7 bg-[#cbbda0] border-x-2 border-[#b4a688]/60 flex justify-center"
+                    className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[150px] bottom-[90px] w-7 bg-[#cbbda0] border-x-2 border-[#b4a688]/60 flex justify-center"
                   >
                     <div className="w-4 h-full bg-[#fcf4df] flex justify-center">
                       <div
@@ -522,60 +553,92 @@ export function SantaCruzMapView({
                     <path d="M190,260 L100,40" stroke="#f0e8d2" strokeWidth="12" />
                   </svg>
 
-                  {/* Cute scattered redwood trees along the corridor */}
-                  <RedwoodTree className="absolute top-[250px] left-8 w-8 h-8" />
-                  <RedwoodTree className="absolute top-[270px] right-10 w-8 h-8" />
-                  <RedwoodTree className="absolute top-[390px] left-12 w-7 h-7" />
-                  <RedwoodTree className="absolute top-[430px] right-8 w-8 h-8" />
-                  <RedwoodTree className="absolute top-[590px] left-8 w-8 h-8" />
-                  <RedwoodTree className="absolute top-[630px] right-12 w-7 h-7" />
-                  <RedwoodTree className="absolute top-[810px] left-10 w-7 h-7" />
+                  {/* Dense redwood forest surrounding The Mystery Spot */}
+                  <RedwoodTree className="absolute top-[38px] left-5 w-10 h-10" />
+                  <RedwoodTree className="absolute top-[60px] left-14 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[42px] right-6 w-10 h-10" />
+                  <RedwoodTree className="absolute top-[78px] right-16 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[135px] left-4 w-9 h-9" />
+                  <RedwoodTree className="absolute top-[168px] left-16 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[148px] right-4 w-9 h-9" />
+                  <RedwoodTree className="absolute top-[186px] right-14 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[238px] left-8 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[248px] right-9 w-8 h-8" />
 
-                  {/* TOP: DeLaveaga Golf Course crest */}
-                  <div className="relative z-10 pt-10 flex flex-col items-center">
-                    <button
-                      onClick={() =>
-                        setNotice({
-                          title: 'DeLaveaga Golf Course & Pines',
-                          body: 'Top of your Midtown road! Quiet oaks, deer, and views straight back down Seabright Ave to Monterey Bay.',
-                        })
-                      }
-                      className="group flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#18101c]"
-                    >
-                      <div className="w-[88px] h-[88px] sm:w-[96px] sm:h-[96px] rounded-[22px] bg-[#cbe0cc] border-[3.5px] border-[#18101c] shadow-[0_7px_0_#18101c] flex items-center justify-center p-2 transition-transform duration-150 group-hover:-translate-y-1">
-                        <DeLaveagaIcon className="w-full h-full" />
-                      </div>
-                      <span className="mt-2.5 px-3 py-1 rounded-lg bg-[#fcf8ef] border-[2.5px] border-[#18101c] shadow-[0_3px_0_#18101c] font-body font-bold text-xs text-[#18101c] whitespace-nowrap">
-                        DeLaveaga
-                      </span>
-                    </button>
-                    <p className="mt-2 font-mono text-[10px] font-bold uppercase tracking-wider text-[#2f5232]">
-                      ↑ North End · Redwoods
+                  {/* Rich forested hills around DeLaveaga Disc Golf Course */}
+                  <RedwoodTree className="absolute top-[330px] left-6 w-9 h-9" />
+                  <RedwoodTree className="absolute top-[362px] left-16 w-7 h-7" />
+                  <RedwoodTree className="absolute top-[345px] right-7 w-9 h-9" />
+                  <RedwoodTree className="absolute top-[385px] right-14 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[450px] left-9 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[470px] left-20 w-7 h-7" />
+                  <RedwoodTree className="absolute top-[465px] right-8 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[520px] right-16 w-7 h-7" />
+
+                  {/* Scattered redwood trees along Midtown corridor */}
+                  <RedwoodTree className="absolute top-[670px] left-8 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[690px] right-10 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[830px] left-12 w-7 h-7" />
+                  <RedwoodTree className="absolute top-[870px] right-8 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[1040px] left-8 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[1090px] right-12 w-7 h-7" />
+                  <RedwoodTree className="absolute top-[1280px] left-10 w-7 h-7" />
+
+                  {/* TOP CREST: The Mystery Spot way up in the redwood mountains */}
+                  <div className="relative z-10 pt-14 flex flex-col items-center">
+                    <MapStopTile
+                      id="mystery_spot"
+                      label="The Mystery Spot"
+                      tileBg="#b4cfb0"
+                      unlocked={isUnlocked('mystery_spot')}
+                      showAll={showAll}
+                      badgeCount={LOCATIONS.mystery_spot.hotspots.length}
+                      onClick={() => handleStopClick('mystery_spot')}
+                    />
+                    <p className="mt-2 font-mono text-[10px] font-bold uppercase tracking-wider text-[#203d22] bg-[#d5e5be]/80 px-2 py-0.5 rounded-md">
+                      ↑ Redwood Mountains
                     </p>
                   </div>
 
-                  {/* Upper Seabright street plaque */}
-                  <div className="relative z-10 flex justify-center my-4">
-                    <StreetSign label="Seabright Ave" />
+                  {/* Mountain road sign */}
+                  <div className="relative z-10 flex justify-center my-6">
+                    <StreetSign label="Mystery Spot Rd" />
                   </div>
 
-                  {/* UPPER-MID: Rio Theatre */}
-                  <div className="relative z-10 flex flex-col items-center my-2">
-                    {isUnlocked('rio_theatre') || showAll ? (
+                  {/* HIGH HILLS: DeLaveaga Disc Golf Course */}
+                  <div className="relative z-10 flex flex-col items-center my-4">
+                    <div className="-translate-x-4">
                       <MapStopTile
-                        id="rio_theatre"
-                        label="Rio Theatre"
-                        tileBg="#dfe4f5"
-                        unlocked={isUnlocked('rio_theatre')}
+                        id="disc_golf_course"
+                        label="Disc Golf Course"
+                        tileBg="#cbe0cc"
+                        unlocked={isUnlocked('disc_golf_course')}
                         showAll={showAll}
-                        badgeCount={LOCATIONS.rio_theatre.hotspots.length}
-                        onClick={() => handleStopClick('rio_theatre')}
+                        badgeCount={LOCATIONS.disc_golf_course.hotspots.length}
+                        onClick={() => handleStopClick('disc_golf_course')}
                       />
-                    ) : (
-                      <div className="px-3.5 py-1.5 rounded-lg border-2 border-dashed border-[#18101c]/40 bg-[#fcf8ef]/60 text-[11px] font-mono text-[#4e4238]">
-                        Locked stop up Soquel
-                      </div>
-                    )}
+                    </div>
+                    <p className="mt-2 font-mono text-[10px] font-bold uppercase tracking-wider text-[#284a2c]">
+                      DeLaveaga Park Hills
+                    </p>
+                  </div>
+
+                  {/* Upper Soquel / Seabright street plaque */}
+                  <div className="relative z-10 flex justify-center my-6">
+                    <StreetSign label="Soquel Ave" />
+                  </div>
+
+                  {/* UPPER-MID (where DeLaveaga used to sit!): Rio Theatre with classic theater icon */}
+                  <div className="relative z-10 flex flex-col items-center my-3">
+                    <MapStopTile
+                      id="rio_theatre"
+                      label="Rio Theatre"
+                      tileBg="#dfe4f5"
+                      unlocked={isUnlocked('rio_theatre')}
+                      showAll={showAll}
+                      badgeCount={LOCATIONS.rio_theatre.hotspots.length}
+                      onClick={() => handleStopClick('rio_theatre')}
+                    />
                   </div>
 
                   {/* Middle Seabright street plaque */}
@@ -681,18 +744,65 @@ export function SantaCruzMapView({
                 </div>
               </div>
 
-              {/* PANEL 3: EAST SIDE */}
-              <div className="w-1/3 h-full flex flex-col justify-between bg-[#d5e5be] relative overflow-hidden">
-                {/* Scattered redwoods */}
-                <RedwoodTree className="absolute top-14 left-6 w-8 h-8" />
-                <RedwoodTree className="absolute top-18 right-8 w-8 h-8" />
-                <RedwoodTree className="absolute top-48 left-12 w-7 h-7" />
-                <RedwoodTree className="absolute top-52 right-16 w-7 h-7" />
+              {/* PANEL 3: EAST SIDE (Vertical scroll matching Midtown: Harbor & Lighthouse → Redwood Mountains → Order of the Gaggle!) */}
+              <div
+                ref={eastScrollRef}
+                onScroll={handleEastScroll}
+                className="w-1/3 h-full overflow-y-auto overflow-x-hidden bg-[#d5e5be] relative"
+              >
+                <div className="relative w-full min-h-[1680px] flex flex-col justify-between">
+                  {/* Layered mountain backdrop matching The Mystery Spot elevation */}
+                  <svg
+                    viewBox="0 0 400 760"
+                    className="absolute top-0 inset-x-0 w-full h-[760px] pointer-events-none"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path d="M0,0 H400 V330 Q290,235 190,305 T0,250 Z" fill="#92b67c" />
+                    <polygon points="-10,240 100,82 210,240" fill="#7da36b" />
+                    <polygon points="200,250 315,96 415,250" fill="#7da36b" />
+                    <polygon points="90,265 215,118 340,265" fill="#89ae74" />
+                    <path d="M0,340 Q120,235 245,345 T400,295 V540 H0 Z" fill="#a8c98c" />
+                    <path d="M0,480 Q135,375 260,490 T400,440 V760 H0 Z" fill="#b7d49c" />
+                    <path d="M0,625 Q125,548 245,642 T400,605 V760 H0 Z" fill="#c7dca9" />
+                  </svg>
 
-                <div className="flex-1 flex flex-col items-center justify-between pt-12 pb-0 px-4 relative z-10">
-                  {/* Higher up on East Side: Order of the Gaggle */}
-                  <div className="flex flex-col items-center gap-3">
-                    <StreetSign label="East Cliff Dr" />
+                  {/* Continuous dashed East Side road leading from the Harbor up to Order of the Gaggle */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[150px] bottom-[95px] w-7 bg-[#cbbda0] border-x-2 border-[#b4a688]/60 flex justify-center"
+                  >
+                    <div className="w-4 h-full bg-[#fcf4df] flex justify-center">
+                      <div
+                        className="w-1 h-full"
+                        style={{
+                          backgroundImage:
+                            'repeating-linear-gradient(to bottom, #dfaa44 0px, #dfaa44 10px, transparent 10px, transparent 20px)',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Dense redwood grove surrounding Order of the Gaggle at the mountain crest */}
+                  <RedwoodTree className="absolute top-[42px] left-5 w-10 h-10" />
+                  <RedwoodTree className="absolute top-[70px] left-14 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[48px] right-6 w-10 h-10" />
+                  <RedwoodTree className="absolute top-[86px] right-16 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[152px] left-4 w-9 h-9" />
+                  <RedwoodTree className="absolute top-[188px] left-14 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[160px] right-5 w-9 h-9" />
+                  <RedwoodTree className="absolute top-[200px] right-14 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[330px] left-7 w-9 h-9" />
+                  <RedwoodTree className="absolute top-[360px] right-8 w-9 h-9" />
+                  <RedwoodTree className="absolute top-[540px] left-10 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[580px] right-10 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[820px] left-8 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[900px] right-12 w-7 h-7" />
+                  <RedwoodTree className="absolute top-[1160px] left-10 w-8 h-8" />
+                  <RedwoodTree className="absolute top-[1220px] right-10 w-7 h-7" />
+
+                  {/* TOP CREST (matching The Mystery Spot elevation!): Order of the Gaggle */}
+                  <div className="relative z-10 pt-14 flex flex-col items-center">
                     <MapStopTile
                       id="gaggle_lodge"
                       label="Order of the Gaggle"
@@ -702,38 +812,52 @@ export function SantaCruzMapView({
                       badgeCount={LOCATIONS.gaggle_lodge.hotspots.length}
                       onClick={() => handleStopClick('gaggle_lodge')}
                     />
+                    <p className="mt-2 font-mono text-[10px] font-bold uppercase tracking-wider text-[#203d22] bg-[#d5e5be]/80 px-2 py-0.5 rounded-md">
+                      ↑ Hidden Up in the Redwoods
+                    </p>
                   </div>
 
-                  {/* Staggered water's edge: greyed-out Lighthouse (lower left) beside Harbor (higher right) */}
-                  <div className="flex items-end justify-around w-full gap-4 -mb-14 sm:-mb-16">
-                    <div className="translate-y-1">
-                      <MapStopTile
-                        id="west_cliff"
-                        label="Lighthouse"
-                        tileBg="#cfd4d8"
-                        unlocked={false}
-                        showAll={true}
-                        compact
-                        forceDisabled
-                        onClick={() => handleStopClick('west_cliff')}
-                      />
+                  {/* Mid-mountain East Cliff sign */}
+                  <div className="relative z-10 flex justify-center my-8">
+                    <StreetSign label="Gaggle Lodge Rd" />
+                  </div>
+
+                  <div className="relative z-10 flex justify-center my-8">
+                    <StreetSign label="East Cliff Dr" />
+                  </div>
+
+                  {/* Bottom ocean anchor: Lighthouse (left) & Harbor (right) resting directly on Monterey Bay */}
+                  <div className="relative w-full shrink-0 mt-auto">
+                    <div className="absolute bottom-[60px] sm:bottom-[68px] inset-x-0 z-10 flex items-end justify-around gap-4 px-4">
+                      <div className="translate-y-3">
+                        <MapStopTile
+                          id="west_cliff"
+                          label="Lighthouse"
+                          tileBg="#cfd4d8"
+                          unlocked={false}
+                          showAll={true}
+                          compact
+                          forceDisabled
+                          onClick={() => handleStopClick('west_cliff')}
+                        />
+                      </div>
+                      <div className="-translate-y-2">
+                        <MapStopTile
+                          id="harbor"
+                          label="Harbor"
+                          tileBg="#d7ecf2"
+                          unlocked={isUnlocked('harbor')}
+                          showAll={showAll}
+                          badgeCount={LOCATIONS.harbor.hotspots.length}
+                          compact
+                          onClick={() => handleStopClick('harbor')}
+                        />
+                      </div>
                     </div>
-                    <div className="-translate-y-6">
-                      <MapStopTile
-                        id="harbor"
-                        label="Harbor"
-                        tileBg="#d7ecf2"
-                        unlocked={isUnlocked('harbor')}
-                        showAll={showAll}
-                        badgeCount={LOCATIONS.harbor.hotspots.length}
-                        compact
-                        onClick={() => handleStopClick('harbor')}
-                      />
-                    </div>
+
+                    <MontereyBayFooter />
                   </div>
                 </div>
-
-                <MontereyBayFooter />
               </div>
             </div>
 
@@ -762,7 +886,7 @@ export function SantaCruzMapView({
 
           {/* Quiet directional hint under frame */}
           <p className="text-center text-[11px] font-mono text-[#e9d9b4]/75 mt-2 shrink-0">
-            ← West Side · Scroll Midtown ↑↓ · East Side →
+            ← West Side · Scroll Midtown &amp; East Side ↑↓ →
           </p>
       </div>
     </div>

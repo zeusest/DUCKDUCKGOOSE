@@ -44,6 +44,7 @@ export const INITIAL_LOCATIONS: LocationId[] = [
   'days_market',
   'video_store',
   'record_store',
+  'rio_theatre',
   'harbor',
   'gaggle_lodge',
   'boardwalk',
@@ -51,6 +52,8 @@ export const INITIAL_LOCATIONS: LocationId[] = [
   'the_wharf',
   'surf_bowl',
   'surf_shop',
+  'disc_golf_course',
+  'mystery_spot',
 ];
 
 export const NPCS: Record<NpcId, NpcProfile> = {
@@ -516,7 +519,8 @@ export const LOCATIONS: Record<LocationId, GameLocation> = {
     description:
       'Under the glowing neon marquee on Soquel Avenue, the velvet curtain is rustling—and you can hear someone rehearsing dramatic whale noises inside.',
     sceneTint: '#48245e',
-    unlockHint: 'Find the Harbor sighting clue from Captain Salty or the Harbor dock.',
+    startsUnlocked: true,
+    unlockHint: 'Already open on your Midtown map!',
     hotspots: [
       {
         id: 'rio_stage_door',
@@ -695,6 +699,54 @@ export const LOCATIONS: Record<LocationId, GameLocation> = {
           'Coconut wax, bright yellow fins, and a chalk sign reading: “Swell up at dusk — watch for theatrical geese near the cliff.”',
         opossumLine:
           'Smells like summer vacation in here, Eagle!',
+      },
+    ],
+  },
+  disc_golf_course: {
+    id: 'disc_golf_course',
+    name: 'Disc Golf Course',
+    neighborhood: 'Seabright',
+    placesQuery: 'DeLaveaga Disc Golf Course Santa Cruz CA',
+    tagline: 'DeLaveaga pines, clanking chains, and downhill views',
+    description:
+      'High above Midtown under towering oaks and redwoods, the famous DeLaveaga Disc Golf Course echoes with rattling basket chains and quiet mountain breezes.',
+    sceneTint: '#2b4730',
+    startsUnlocked: true,
+    unlockHint: 'Scroll high up into the Midtown hills!',
+    hotspots: [
+      {
+        id: 'top_of_world_tee',
+        label: 'Check the Top of the World Basket',
+        xPercent: 52,
+        yPercent: 48,
+        eagleLine:
+          'You can see Monterey Bay clear past the Boardwalk from up here. Someone left a purple golf disc signed “FORE! — G.”',
+        opossumLine:
+          'Well bless my spectacles—even birds throw par on this hillside!',
+      },
+    ],
+  },
+  mystery_spot: {
+    id: 'mystery_spot',
+    name: 'The Mystery Spot',
+    neighborhood: 'Seabright',
+    placesQuery: 'The Mystery Spot Santa Cruz CA',
+    tagline: 'Crooked shacks, giant redwoods, and questionable gravity',
+    description:
+      'Way up in the redwood forest, yellow bumper stickers bloom on every station wagon and water appears to roll stubbornly uphill inside a tilted wooden cabin.',
+    sceneTint: '#2d3b29',
+    startsUnlocked: true,
+    unlockHint: 'Scroll way up into the redwood mountains above DeLaveaga!',
+    hotspots: [
+      {
+        id: 'mystery_shack_wall',
+        label: 'Peek Inside the Tilted Shack',
+        xPercent: 50,
+        yPercent: 52,
+        eagleLine:
+          'Either gravity is taking a Saturday off or my left shoe just got taller. Someone chalked a tiny goose footprint right on the tilted beam.',
+        opossumLine:
+          'Whoa there, Eagle! My knees say downhill, my ears say uphill, and my tummy says pretzel!',
       },
     ],
   },

@@ -12,6 +12,8 @@ export type LocationId =
   | 'the_wharf'
   | 'surf_bowl'
   | 'surf_shop'
+  | 'disc_golf_course'
+  | 'mystery_spot'
   | 'west_cliff';
 
 export type NpcId = 'barnaby' | 'ricky' | 'otis' | 'salty' | 'goose';

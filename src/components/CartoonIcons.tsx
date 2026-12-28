@@ -59,24 +59,31 @@ export function HarborIcon({ className = 'w-full h-full' }: { className?: string
 export function RioTheatreIcon({ className = 'w-full h-full' }: { className?: string }) {
   return (
     <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
-      <rect x="18" y="34" width="90" height="64" rx="8" fill="#3a1a55" stroke="#18101c" strokeWidth="4.5" />
-      <rect x="12" y="28" width="90" height="64" rx="8" fill="#5b2c82" stroke="#18101c" strokeWidth="4.5" />
-      <rect x="22" y="38" width="70" height="44" rx="5" fill="#f6efe0" stroke="#18101c" strokeWidth="3.5" />
-      {/* Marquee bulbs */}
-      <circle cx="20" cy="34" r="3" fill="#e9d9b4" />
-      <circle cx="57" cy="33" r="3" fill="#e9d9b4" />
-      <circle cx="94" cy="34" r="3" fill="#e9d9b4" />
-      <circle cx="20" cy="86" r="3" fill="#e9d9b4" />
-      <circle cx="57" cy="87" r="3" fill="#e9d9b4" />
-      <circle cx="94" cy="86" r="3" fill="#e9d9b4" />
-      {/* Star */}
-      <polygon
-        points="57,43 62,55 75,56 65,64 68,77 57,70 46,77 49,64 39,56 52,55"
-        fill="#8f222c"
-        stroke="#18101c"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
+      {/* Extruded purple shadow */}
+      <rect x="20" y="28" width="84" height="72" rx="6" fill="#2b1440" stroke="#18101c" strokeWidth="4.5" />
+      {/* Cream art-deco theater facade */}
+      <rect x="14" y="22" width="84" height="72" rx="6" fill="#f6efe0" stroke="#18101c" strokeWidth="4.5" />
+      {/* Classic curved crimson/purple theater pediment roof */}
+      <path d="M12 28 Q56 6 100 28 Z" fill="#8f222c" stroke="#18101c" strokeWidth="4" strokeLinejoin="round" />
+      {/* Protruding lit marquee sign */}
+      <rect x="8" y="34" width="96" height="24" rx="5" fill="#5b2c82" stroke="#18101c" strokeWidth="4" />
+      <rect x="16" y="40" width="80" height="12" rx="2.5" fill="#fcf2cf" stroke="#18101c" strokeWidth="2.5" />
+      {/* Tiny marquee letter bars */}
+      <rect x="26" y="44" width="16" height="4" rx="1" fill="#8f222c" />
+      <rect x="46" y="44" width="22" height="4" rx="1" fill="#18101c" />
+      <rect x="72" y="44" width="14" height="4" rx="1" fill="#8f222c" />
+      {/* Glowing yellow marquee bulbs */}
+      <circle cx="14" cy="38" r="2.3" fill="#ffd95a" />
+      <circle cx="56" cy="36" r="2.3" fill="#ffd95a" />
+      <circle cx="98" cy="38" r="2.3" fill="#ffd95a" />
+      <circle cx="14" cy="54" r="2.3" fill="#ffd95a" />
+      <circle cx="56" cy="56" r="2.3" fill="#ffd95a" />
+      <circle cx="98" cy="54" r="2.3" fill="#ffd95a" />
+      {/* Velvet double lobby doors + gold ticket booth */}
+      <rect x="24" y="66" width="20" height="28" rx="2" fill="#8f222c" stroke="#18101c" strokeWidth="3" />
+      <rect x="68" y="66" width="20" height="28" rx="2" fill="#8f222c" stroke="#18101c" strokeWidth="3" />
+      <rect x="47" y="68" width="18" height="26" rx="3" fill="#e9c873" stroke="#18101c" strokeWidth="3" />
+      <rect x="51" y="72" width="10" height="9" rx="1.5" fill="#77a7c2" stroke="#18101c" strokeWidth="2" />
     </svg>
   );
 }
@@ -296,6 +303,69 @@ export function SurfShopIcon({ className = 'w-full h-full' }: { className?: stri
   );
 }
 
+export function DiscGolfIcon({ className = 'w-full h-full' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
+      {/* Extruded shadow */}
+      <rect x="18" y="24" width="88" height="76" rx="10" fill="#2a4731" stroke="#18101c" strokeWidth="4.5" />
+      {/* Forest backdrop */}
+      <rect x="12" y="18" width="88" height="76" rx="10" fill="#cbe0cc" stroke="#18101c" strokeWidth="4.5" />
+      {/* Rolling DeLaveaga fairway hill */}
+      <path d="M14 76 Q56 62 98 76 V92 H14 Z" fill="#529e5f" stroke="#18101c" strokeWidth="3" />
+      {/* Center steel pole */}
+      <line x1="60" y1="30" x2="60" y2="80" stroke="#18101c" strokeWidth="5.5" strokeLinecap="round" />
+      {/* Hanging metal chains */}
+      <line x1="48" y1="36" x2="54" y2="56" stroke="#495057" strokeWidth="2.5" />
+      <line x1="54" y1="36" x2="57" y2="56" stroke="#495057" strokeWidth="2.5" />
+      <line x1="66" y1="36" x2="63" y2="56" stroke="#495057" strokeWidth="2.5" />
+      <line x1="72" y1="36" x2="66" y2="56" stroke="#495057" strokeWidth="2.5" />
+      {/* Yellow top band */}
+      <rect x="42" y="28" width="36" height="8" rx="3" fill="#f4c44e" stroke="#18101c" strokeWidth="3.5" />
+      {/* Steel basket tray */}
+      <path d="M40 56 H80 L74 68 H46 Z" fill="#adb5bd" stroke="#18101c" strokeWidth="3.5" strokeLinejoin="round" />
+      {/* Bright purple flying golf disc gliding in! */}
+      <ellipse cx="32" cy="42" rx="14" ry="5" transform="rotate(-18 32 42)" fill="#7945a8" stroke="#18101c" strokeWidth="3" />
+      <path d="M22 48 L36 44" stroke="#f6efe0" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function MysterySpotIcon({ className = 'w-full h-full' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
+      {/* Extruded shadow */}
+      <rect x="18" y="24" width="88" height="76" rx="10" fill="#223624" stroke="#18101c" strokeWidth="4.5" />
+      {/* Deep redwood forest tile */}
+      <rect x="12" y="18" width="88" height="76" rx="10" fill="#b4cfb0" stroke="#18101c" strokeWidth="4.5" />
+      {/* Background little pines */}
+      <polygon points="28,36 16,66 40,66" fill="#3a7343" stroke="#18101c" strokeWidth="2.5" strokeLinejoin="round" />
+      <polygon points="86,34 74,66 98,66" fill="#3a7343" stroke="#18101c" strokeWidth="2.5" strokeLinejoin="round" />
+      {/* Tilted Mystery Spot wooden shack */}
+      <g transform="rotate(-14 58 62)">
+        <rect x="34" y="48" width="46" height="34" rx="3" fill="#a85e36" stroke="#18101c" strokeWidth="3.8" />
+        <polygon points="28,50 57,30 86,50" fill="#d43f33" stroke="#18101c" strokeWidth="3.8" strokeLinejoin="round" />
+        <rect x="46" y="60" width="14" height="22" rx="1.5" fill="#18101c" />
+        <rect x="64" y="58" width="10" height="10" rx="1.5" fill="#f6efe0" stroke="#18101c" strokeWidth="2" />
+      </g>
+      {/* Iconic golden-yellow question mark floating above */}
+      <text
+        x="76"
+        y="46"
+        fill="#f7c948"
+        stroke="#18101c"
+        strokeWidth="4.5"
+        paintOrder="stroke"
+        fontSize="30"
+        fontWeight="900"
+        fontFamily="Fraunces, Georgia, serif"
+        transform="rotate(10 76 40)"
+      >
+        ?
+      </text>
+    </svg>
+  );
+}
+
 export function LocationCartoonIcon({
   id,
   className = 'w-full h-full',
@@ -326,6 +396,10 @@ export function LocationCartoonIcon({
       return <SurfBowlIcon className={className} />;
     case 'surf_shop':
       return <SurfShopIcon className={className} />;
+    case 'disc_golf_course':
+      return <DiscGolfIcon className={className} />;
+    case 'mystery_spot':
+      return <MysterySpotIcon className={className} />;
     case 'west_cliff':
       return <WestCliffIcon className={className} />;
   }
