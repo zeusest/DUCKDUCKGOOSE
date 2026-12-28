@@ -14,14 +14,14 @@ import type {
 
 export const ASSETS = {
   logo: '/assets/aistudio/20261227_093639_db4490e2.png',
-  fatherEagle: '/assets/aistudio/1798404077544_91657546.jpg',
-  fatherOpossum: '/assets/aistudio/1798405152956_2c1f4d38.jpg',
+  fatherEagle: '/assets/aistudio/1798477658296_40270350.jpg',
+  fatherOpossum: '/assets/aistudio/1798480165507_349127fb.jpg',
   theGoose: '/assets/aistudio/1798405987716_b0981245.jpg',
   whalePhoto: '/assets/aistudio/348s_62ba7582.jpg',
   deskBg: '/src/assets/images/parish_desk_bg_1798417317048.jpg',
   barnaby: '/src/assets/images/muppet_days_clerk_1798417321257.jpg',
   rooster: '/assets/aistudio/1798422008543_097aaf03.jpg',
-  otter: '/assets/aistudio/1798421105804_c406b705.jpg',
+  otter: '/assets/aistudio/1798482761447_7baf7cee.jpg',
   salty: '/src/assets/images/muppet_harbor_captain_1798417320567.jpg',
   sceneDaysMarket: '/src/assets/images/scene_days_market_1798417321954.jpg',
   sceneVideoStore: '/src/assets/images/scene_video_store_1798417322526.jpg',

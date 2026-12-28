@@ -462,86 +462,17 @@ export function EvidenceBoardView({
           </div>
         </div>
 
-        {/* Selected Pin Inspector Strip */}
-        {activeDetail ? (
-          <div className="paper-surface text-[#18101c] rounded-xl border-[3px] border-[#18101c] shadow-[5px_5px_0px_#5b2c82] p-5 relative">
-            <button
-              onClick={() => setSelectedPin(null)}
-              aria-label="Close card note"
-              className="absolute top-3.5 right-3.5 p-1.5 rounded-md hover:bg-[#18101c]/10 text-[#4e4238] cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="flex flex-col sm:flex-row items-start gap-4 pr-8">
-              {activeDetail.letterBadge ? (
-                <div className="w-16 h-20 rounded-lg bg-[#5b2c82] text-[#f6efe0] border-[3px] border-[#18101c] shadow-[3px_4px_0px_#18101c] flex items-center justify-center font-display font-extrabold text-5xl shrink-0 -rotate-2">
-                  {activeDetail.letterBadge}
-                </div>
-              ) : activeDetail.image ? (
-                <img
-                  src={activeDetail.image}
-                  alt={activeDetail.title}
-                  referrerPolicy="no-referrer"
-                  className="w-16 h-16 rounded-lg object-cover object-top border-2 border-[#18101c] shrink-0 bg-black"
-                />
-              ) : null}
-
-              <div className="min-w-0 flex-1 space-y-2">
-                <div>
-                  <p className="text-xs text-[#5b2c82] font-semibold">
-                    {activeDetail.subtitle}
-                  </p>
-                  <h2 className="font-display font-extrabold text-xl leading-tight">
-                    {activeDetail.title}
-                  </h2>
-                </div>
-                <p className="text-sm text-[#322923] leading-relaxed">
-                  {activeDetail.body}
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-[#18101c]/15 text-xs text-[#2b241f]">
-                  <p className="flex-1">
-                    <strong>Father Eagle:</strong> “{activeDetail.eagleLine}”
-                  </p>
-                  <p className="flex-1">
-                    <strong>Father O’Possum:</strong> “{activeDetail.opossumLine}”
-                  </p>
-                </div>
-                {activeDetail.action && activeDetail.actionLabel && (
-                  <div className="pt-2">
-                    <button
-                      onClick={() =>
-                        activeDetail.action === 'inventory'
-                          ? onGoToInventory()
-                          : onGoToMap()
-                      }
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#5b2c82] hover:bg-[#6d389a] text-[#f6efe0] border-2 border-[#18101c] text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      {activeDetail.action === 'inventory' ? (
-                        <PackageOpen className="w-4 h-4" />
-                      ) : (
-                        <Compass className="w-4 h-4" />
-                      )}
-                      {activeDetail.actionLabel}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#e9d9b4]/85">
-            <span>
-              Click any pinned photo, tape, or letter on the corkboard to inspect the red-string connections.
-            </span>
-            <button
-              onClick={() => setActiveTab('clues')}
-              className="underline underline-offset-4 text-[#d9b875] hover:text-white font-semibold cursor-pointer"
-            >
-              Read all {clues.length} logged clues
-            </button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#e9d9b4]/85">
+          <span>
+            Tap any pinned photo, tape, or letter on the corkboard to inspect it full screen.
+          </span>
+          <button
+            onClick={() => setActiveTab('clues')}
+            className="underline underline-offset-4 text-[#d9b875] hover:text-white font-semibold cursor-pointer"
+          >
+            Read all {clues.length} logged clues
+          </button>
+        </div>
         </>
         ) : (
           <section className="manila-surface text-[#2b2013] rounded-xl border-[3px] border-[#18101c] shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-5 sm:p-8">
@@ -632,6 +563,149 @@ export function EvidenceBoardView({
           </section>
         )}
       </div>
+
+      {/* Full-screen mobile detail overlay (centered roomy modal on larger screens) */}
+      {activeDetail && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="evidence-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#120b08]/85 backdrop-blur-xs sm:p-6"
+          onClick={() => setSelectedPin(null)}
+        >
+          <div
+            className="paper-surface text-[#18101c] w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-xl sm:rounded-2xl sm:border-[3px] border-[#18101c] sm:shadow-[8px_8px_0px_#5b2c82] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top sticky bar */}
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-[#f2e8d2] border-b-2 border-[#18101c]/20 shrink-0">
+              <button
+                onClick={() => setSelectedPin(null)}
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#5b2c82] hover:text-[#18101c] transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Evidence Board
+              </button>
+              <button
+                onClick={() => setSelectedPin(null)}
+                aria-label="Close evidence detail"
+                className="p-2 rounded-lg bg-[#18101c]/10 hover:bg-[#18101c]/20 text-[#18101c] transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Scrollable body */}
+            <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-6 flex flex-col gap-5">
+              {/* Hero visual: Letter cutout, Photo, or VHS badge */}
+              {activeDetail.letterBadge ? (
+                <div className="flex justify-center py-2">
+                  <div className="w-28 h-36 rounded-xl bg-[#5b2c82] text-[#f6efe0] border-[4px] border-[#18101c] shadow-[6px_7px_0px_#18101c] flex items-center justify-center font-display font-extrabold text-7xl -rotate-3">
+                    {activeDetail.letterBadge}
+                  </div>
+                </div>
+              ) : activeDetail.image ? (
+                <div className="bg-[#fcf8ef] p-3 pb-4 rounded-md border-2 border-[#18101c] shadow-[4px_6px_14px_rgba(32,16,6,0.28)] max-w-sm w-full mx-auto -rotate-1">
+                  <div className="w-full aspect-[4/3] bg-black overflow-hidden border border-[#18101c]/25 rounded-xs">
+                    <img
+                      src={activeDetail.image}
+                      alt={activeDetail.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              ) : activeDetail.id === 'vhs' ? (
+                <div className="flex justify-center py-2">
+                  <div className="w-24 h-24 rounded-2xl bg-[#254a8a] text-[#f6efe0] border-[3px] border-[#18101c] shadow-[5px_6px_0px_#18101c] flex items-center justify-center">
+                    <Film className="w-12 h-12" />
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Title & Body */}
+              <div className="space-y-2 text-center sm:text-left">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b2c82] font-bold">
+                  {activeDetail.subtitle}
+                </p>
+                <h2
+                  id="evidence-modal-title"
+                  className="font-display font-extrabold text-2xl sm:text-3xl text-[#18101c] leading-tight"
+                >
+                  {activeDetail.title}
+                </h2>
+                <p className="text-base text-[#2d241e] leading-relaxed pt-1">
+                  {activeDetail.body}
+                </p>
+              </div>
+
+              {/* Father Eagle & Father O'Possum thoughts */}
+              <div className="grid grid-cols-1 gap-3 pt-2">
+                <div className="flex items-start gap-3 rounded-xl bg-[#fcf8ef]/90 border-2 border-[#18101c]/20 p-3.5">
+                  <img
+                    src={ASSETS.fatherEagle}
+                    alt="Father Eagle"
+                    referrerPolicy="no-referrer"
+                    className="w-10 h-10 rounded-full object-cover object-top border-2 border-[#5b2c82] shrink-0 bg-black"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-display font-bold text-xs text-[#5b2c82]">
+                      Father Eagle
+                    </p>
+                    <p className="text-sm text-[#241c17] leading-snug">
+                      “{activeDetail.eagleLine}”
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 rounded-xl bg-[#fcf8ef]/90 border-2 border-[#18101c]/20 p-3.5">
+                  <img
+                    src={ASSETS.fatherOpossum}
+                    alt="Father O'Possum"
+                    referrerPolicy="no-referrer"
+                    className="w-10 h-10 rounded-full object-cover object-top border-2 border-[#b58838] shrink-0 bg-black"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-display font-bold text-xs text-[#8a5d1c]">
+                      Father O’Possum
+                    </p>
+                    <p className="text-sm text-[#241c17] leading-snug">
+                      “{activeDetail.opossumLine}”
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom thumb-friendly action bar */}
+            <div className="px-5 sm:px-7 py-4 bg-[#f2e8d2] border-t-2 border-[#18101c]/20 flex flex-col sm:flex-row gap-2.5 shrink-0">
+              {activeDetail.action && activeDetail.actionLabel && (
+                <button
+                  onClick={() => {
+                    const target = activeDetail.action;
+                    setSelectedPin(null);
+                    if (target === 'inventory') onGoToInventory();
+                    else onGoToMap();
+                  }}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#5b2c82] hover:bg-[#6d389a] text-[#f6efe0] border-2 border-[#18101c] shadow-[3px_3px_0px_#18101c] text-sm font-bold transition-colors cursor-pointer"
+                >
+                  {activeDetail.action === 'inventory' ? (
+                    <PackageOpen className="w-4 h-4" />
+                  ) : (
+                    <Compass className="w-4 h-4" />
+                  )}
+                  {activeDetail.actionLabel}
+                </button>
+              )}
+              <button
+                onClick={() => setSelectedPin(null)}
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#fcf8ef] hover:bg-[#e9dfc8] text-[#18101c] border-2 border-[#18101c] shadow-[3px_3px_0px_#18101c] text-sm font-bold transition-colors cursor-pointer"
+              >
+                Back to Board
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
