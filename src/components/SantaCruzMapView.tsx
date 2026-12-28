@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Eye,
   EyeOff,
   Lock,
@@ -61,6 +62,8 @@ function MapStopTile({
   unlocked,
   showAll,
   badgeCount,
+  compact = false,
+  forceDisabled = false,
   onClick,
 }: {
   id: LocationId;
@@ -69,49 +72,66 @@ function MapStopTile({
   unlocked: boolean;
   showAll: boolean;
   badgeCount?: number;
+  compact?: boolean;
+  forceDisabled?: boolean;
   onClick: () => void;
 }) {
-  const isGhost = !unlocked && showAll;
+  const isLockedVisual = forceDisabled || (!unlocked && showAll);
 
   return (
     <button
       onClick={onClick}
-      className="group relative flex flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#18101c] cursor-pointer"
+      aria-disabled={forceDisabled || undefined}
+      className={`group relative flex flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#18101c] ${
+        forceDisabled ? 'cursor-not-allowed' : 'cursor-pointer'
+      }`}
     >
       <div className="relative">
         <div
-          className={`w-[86px] h-[86px] sm:w-[96px] sm:h-[96px] rounded-[22px] border-[3.5px] border-[#18101c] shadow-[0_7px_0_#18101c] flex items-center justify-center p-2 transition-transform duration-150 group-hover:-translate-y-1 group-active:translate-y-1 group-active:shadow-[0_3px_0_#18101c] ${
-            isGhost ? 'opacity-70 saturate-50 border-dashed' : ''
+          className={`${
+            compact
+              ? 'w-[74px] h-[74px] sm:w-[82px] sm:h-[82px] rounded-[18px] p-1.5 shadow-[0_5px_0_#18101c]'
+              : 'w-[86px] h-[86px] sm:w-[96px] sm:h-[96px] rounded-[22px] p-2 shadow-[0_7px_0_#18101c]'
+          } border-[3.5px] border-[#18101c] flex items-center justify-center transition-transform duration-150 ${
+            forceDisabled
+              ? 'grayscale opacity-55 border-dashed'
+              : isLockedVisual
+                ? 'opacity-70 saturate-50 border-dashed group-hover:-translate-y-1'
+                : 'group-hover:-translate-y-1 group-active:translate-y-1 group-active:shadow-[0_3px_0_#18101c]'
           }`}
-          style={{ backgroundColor: tileBg }}
+          style={{ backgroundColor: forceDisabled ? '#cfd4d8' : tileBg }}
         >
           <LocationCartoonIcon id={id} className="w-full h-full" />
         </div>
 
-        {/* Red counter badge for available hotspots (only when unlocked) */}
-        {unlocked && badgeCount && badgeCount > 0 ? (
+        {/* Red counter badge for available hotspots (only when unlocked & enabled) */}
+        {!forceDisabled && unlocked && badgeCount && badgeCount > 0 ? (
           <span
             aria-label={`${badgeCount} clue spots`}
-            className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#c92a2a] text-[#f6efe0] border-[2.5px] border-[#18101c] font-display font-extrabold text-xs flex items-center justify-center shadow-[0_2px_0_#18101c]"
+            className="absolute -top-2 -right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#c92a2a] text-[#f6efe0] border-[2.5px] border-[#18101c] font-display font-extrabold text-[11px] sm:text-xs flex items-center justify-center shadow-[0_2px_0_#18101c]"
           >
             {badgeCount}
           </span>
-        ) : isGhost ? (
+        ) : isLockedVisual ? (
           <span
-            aria-label="Locked location"
-            className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#18101c] text-[#e9d9b4] border-2 border-[#f6efe0] flex items-center justify-center"
+            aria-label={forceDisabled ? 'Unavailable for now' : 'Locked location'}
+            className="absolute -top-2 -right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#3a3f45] text-[#f1f3f5] border-2 border-[#f6efe0] flex items-center justify-center shadow-[0_2px_0_#18101c]"
           >
-            <Lock className="w-3.5 h-3.5" />
+            <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
           </span>
         ) : null}
       </div>
 
       {/* Crisp rounded label plaque */}
       <span
-        className={`mt-2.5 px-3 py-1 rounded-lg border-[2.5px] border-[#18101c] shadow-[0_3px_0_#18101c] font-body font-bold text-xs sm:text-[13px] whitespace-nowrap transition-colors ${
-          isGhost
-            ? 'bg-[#e9e2d2] text-[#4e4238]'
-            : 'bg-[#fcf8ef] text-[#18101c] group-hover:bg-[#e5d4f2]'
+        className={`mt-2 ${
+          compact ? 'px-2 py-0.5 text-[11px]' : 'px-3 py-1 text-xs sm:text-[13px]'
+        } rounded-lg border-[2.5px] border-[#18101c] shadow-[0_3px_0_#18101c] font-body font-bold whitespace-nowrap transition-colors ${
+          forceDisabled
+            ? 'bg-[#d9dce0] text-[#555b62]'
+            : isLockedVisual
+              ? 'bg-[#e9e2d2] text-[#4e4238]'
+              : 'bg-[#fcf8ef] text-[#18101c] group-hover:bg-[#e5d4f2]'
         }`}
       >
         {label}
@@ -124,40 +144,40 @@ function MapStopTile({
 function MontereyBayFooter({ label = 'MONTEREY BAY' }: { label?: string }) {
   return (
     <div className="relative w-full shrink-0 select-none pointer-events-none">
-      {/* Golden sand shoreline curve */}
+      {/* Golden sand shoreline curve raised to meet waterfront icons */}
       <svg
-        viewBox="0 0 420 120"
-        className="w-full h-[96px] sm:h-[112px] block"
+        viewBox="0 0 420 140"
+        className="w-full h-[132px] sm:h-[146px] block"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
         <path
-          d="M-10,28 Q100,2 215,34 T430,18 L430,120 L-10,120 Z"
+          d="M-10,20 Q105,-2 220,24 T430,10 L430,140 L-10,140 Z"
           fill="#ebd28b"
         />
         <path
-          d="M-10,58 Q115,34 220,66 T430,44 L430,120 L-10,120 Z"
+          d="M-10,48 Q115,24 225,52 T430,32 L430,140 L-10,140 Z"
           fill="#6cb8c7"
           stroke="#18101c"
           strokeWidth="4"
         />
         {/* Crisp white ocean wave arcs */}
         <path
-          d="M42,84 Q78,68 112,86"
+          d="M42,88 Q78,72 112,90"
           fill="none"
           stroke="#f6efe0"
           strokeWidth="5.5"
           strokeLinecap="round"
         />
         <path
-          d="M170,96 Q216,78 260,96"
+          d="M170,100 Q216,82 260,100"
           fill="none"
           stroke="#f6efe0"
           strokeWidth="5.5"
           strokeLinecap="round"
         />
         <path
-          d="M310,80 Q348,66 382,82"
+          d="M310,84 Q348,70 382,86"
           fill="none"
           stroke="#f6efe0"
           strokeWidth="5.5"
@@ -173,20 +193,6 @@ function MontereyBayFooter({ label = 'MONTEREY BAY' }: { label?: string }) {
   );
 }
 
-/** Empty state card matching the user's West Side / East Side screenshots */
-function EmptyRegionCard({ regionName }: { regionName: string }) {
-  return (
-    <div className="mx-auto w-full max-w-[300px] rounded-2xl bg-[#fcf8ef] border-[3px] border-[#18101c] shadow-[0_6px_0_#18101c] px-6 py-7 text-center text-[#18101c]">
-      <h3 className="font-display font-extrabold text-xl leading-snug mb-2">
-        Nothing on your {regionName} map yet
-      </h3>
-      <p className="text-sm text-[#5e5147] leading-relaxed">
-        Talk to locals in Midtown to uncover spots over here.
-      </p>
-    </div>
-  );
-}
-
 export function SantaCruzMapView({
   onBack,
   unlockedLocations,
@@ -194,6 +200,7 @@ export function SantaCruzMapView({
 }: SantaCruzMapViewProps) {
   const [activePanel, setActivePanel] = useState<PanelId>('midtown');
   const [showAll, setShowAll] = useState(false);
+  const [canScrollUp, setCanScrollUp] = useState(true);
   const [notice, setNotice] = useState<{ title: string; body: string } | null>(null);
 
   const midtownScrollRef = useRef<HTMLDivElement | null>(null);
@@ -209,8 +216,24 @@ export function SantaCruzMapView({
     const el = midtownScrollRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
+    setCanScrollUp(el.scrollTop > 40);
     hasAutoScrolledRef.current = true;
   }, [activePanel]);
+
+  const handleMidtownScroll = useCallback(() => {
+    const el = midtownScrollRef.current;
+    if (!el) return;
+    setCanScrollUp(el.scrollTop > 40);
+  }, []);
+
+  const scrollMidtownUp = useCallback(() => {
+    const el = midtownScrollRef.current;
+    if (!el) return;
+    el.scrollTo({
+      top: Math.max(0, el.scrollTop - 360),
+      behavior: 'smooth',
+    });
+  }, []);
 
   const goPanel = useCallback((next: PanelId) => {
     setActivePanel(next);
@@ -258,6 +281,14 @@ export function SantaCruzMapView({
 
   const handleStopClick = (id: LocationId) => {
     const loc = LOCATIONS[id];
+    // Lighthouse is intentionally greyed out and inaccessible for now
+    if (id === 'west_cliff') {
+      setNotice({
+        title: `${loc.name} isn’t open yet`,
+        body: loc.unlockHint,
+      });
+      return;
+    }
     if (unlockedLocations.includes(id)) {
       onVisitLocation(id);
     } else {
@@ -269,10 +300,6 @@ export function SantaCruzMapView({
   };
 
   const isUnlocked = (id: LocationId) => unlockedLocations.includes(id);
-
-  // Region membership matching how Santa Cruz feels from memory
-  const eastUnlocked = isUnlocked('harbor') || isUnlocked('gaggle_lodge');
-  const showEastSpots = eastUnlocked || showAll;
 
   return (
     <div className="w-full h-full flex flex-col px-3 sm:px-6 py-4 overflow-hidden">
@@ -346,6 +373,17 @@ export function SantaCruzMapView({
               </span>
             </div>
 
+            {/* Tappable indicator showing players they can scroll up Midtown for more stops */}
+            {activePanel === 'midtown' && canScrollUp && !notice && (
+              <button
+                onClick={scrollMidtownUp}
+                className="absolute top-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#5b2c82] hover:bg-[#6d389a] text-[#f6efe0] border-2 border-[#18101c] shadow-[0_3px_0_#18101c] font-body font-bold text-[11px] whitespace-nowrap cursor-pointer transition-transform active:translate-y-0.5"
+              >
+                <ChevronUp className="w-3.5 h-3.5 animate-bounce" />
+                Scroll up for more spots
+              </button>
+            )}
+
             {/* Locked-spot / landmark info popover */}
             {notice && (
               <div className="absolute top-12 inset-x-4 z-30 rounded-xl bg-[#fcf8ef] border-[3px] border-[#18101c] shadow-[0_5px_0_#18101c] px-4 py-3 text-[#18101c]">
@@ -406,25 +444,34 @@ export function SantaCruzMapView({
                   />
                 </svg>
 
-                <div className="flex-1 flex flex-col items-center justify-end pb-8 px-4 relative z-10">
-                  {isUnlocked('west_cliff') || showAll ? (
-                    <div className="flex flex-col items-center gap-5 w-full">
-                      <StreetSign label="West Cliff Dr" />
-                      <div className="flex items-end justify-center w-full gap-4">
+                <div className="flex-1 flex flex-col items-center justify-end -mb-10 sm:-mb-12 px-4 relative z-10">
+                  <div className="flex flex-col items-center gap-5 w-full">
+                    <StreetSign label="West Side · Mission St" />
+                    <div className="flex items-end justify-around w-full gap-4">
+                      <div className="-translate-y-4">
                         <MapStopTile
-                          id="west_cliff"
-                          label="Lighthouse"
-                          tileBg="#d7ecf2"
-                          unlocked={isUnlocked('west_cliff')}
+                          id="surf_shop"
+                          label="Surf Shop"
+                          tileBg="#d9f0ef"
+                          unlocked={isUnlocked('surf_shop')}
                           showAll={showAll}
-                          badgeCount={LOCATIONS.west_cliff.hotspots.length}
-                          onClick={() => handleStopClick('west_cliff')}
+                          badgeCount={LOCATIONS.surf_shop.hotspots.length}
+                          onClick={() => handleStopClick('surf_shop')}
+                        />
+                      </div>
+                      <div className="translate-y-2">
+                        <MapStopTile
+                          id="record_store"
+                          label="Record Store"
+                          tileBg="#e6ecef"
+                          unlocked={isUnlocked('record_store')}
+                          showAll={showAll}
+                          badgeCount={LOCATIONS.record_store.hotspots.length}
+                          onClick={() => handleStopClick('record_store')}
                         />
                       </div>
                     </div>
-                  ) : (
-                    <EmptyRegionCard regionName="West Side" />
-                  )}
+                  </div>
                 </div>
 
                 <MontereyBayFooter />
@@ -433,6 +480,7 @@ export function SantaCruzMapView({
               {/* PANEL 2: MIDTOWN (Vertical scroll: Monterey Bay bottom → Seabright Ave → DeLaveaga top!) */}
               <div
                 ref={midtownScrollRef}
+                onScroll={handleMidtownScroll}
                 className="w-1/3 h-full overflow-y-auto overflow-x-hidden bg-[#d5e5be] relative"
               >
                 <div className="relative w-full min-h-[1160px] flex flex-col justify-between">
@@ -535,17 +583,8 @@ export function SantaCruzMapView({
                     <StreetSign label="Seabright Ave" />
                   </div>
 
-                  {/* MID: Record Store (Otis) & Video Store (Rooster) side-by-side */}
-                  <div className="relative z-10 flex items-start justify-between px-5 sm:px-8 my-3 gap-4">
-                    <MapStopTile
-                      id="record_store"
-                      label="Record Store"
-                      tileBg="#e6ecef"
-                      unlocked={isUnlocked('record_store')}
-                      showAll={showAll}
-                      badgeCount={LOCATIONS.record_store.hotspots.length}
-                      onClick={() => handleStopClick('record_store')}
-                    />
+                  {/* MID: Video Store (Rooster) */}
+                  <div className="relative z-10 flex items-start justify-end pr-8 sm:pr-12 my-3">
                     <MapStopTile
                       id="video_store"
                       label="Video Store"
@@ -571,16 +610,45 @@ export function SantaCruzMapView({
                   </div>
 
                   {/* Lower Seabright sign near the ocean */}
-                  <div className="relative z-10 flex flex-col items-center gap-1 mt-5 mb-2">
+                  <div className="relative z-10 flex flex-col items-center gap-1 mt-5 mb-3">
                     <StreetSign label="Seabright Ave" />
                     <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#335a4a]">
                       Scroll up ↑ toward DeLaveaga
                     </span>
                   </div>
 
-                  {/* BEACHFRONT: The Boardwalk (bottom left next to beach) + Train Trestles (slightly above on right!) */}
-                  <div className="relative z-10 flex items-end justify-between px-4 sm:px-7 mt-2 mb-2 gap-3">
-                    <div className="translate-y-2">
+                  {/* WATERFRONT: Staggered coastal curve right along the raised water line */}
+                  <div className="relative z-10 grid grid-cols-3 items-end justify-items-center gap-2 px-2.5 sm:px-4 mt-2 -mb-14 sm:-mb-16">
+                    {/* LEFT COLUMN: Surf Bowl above The Wharf (slightly dipping into the bay) */}
+                    <div className="flex flex-col items-center gap-4">
+                      <div className="-translate-x-1 -translate-y-2">
+                        <MapStopTile
+                          id="surf_bowl"
+                          label="Surf Bowl"
+                          tileBg="#f5e6d3"
+                          unlocked={isUnlocked('surf_bowl')}
+                          showAll={showAll}
+                          badgeCount={LOCATIONS.surf_bowl.hotspots.length}
+                          compact
+                          onClick={() => handleStopClick('surf_bowl')}
+                        />
+                      </div>
+                      <div className="translate-y-3">
+                        <MapStopTile
+                          id="the_wharf"
+                          label="The Wharf"
+                          tileBg="#d7ecf2"
+                          unlocked={isUnlocked('the_wharf')}
+                          showAll={showAll}
+                          badgeCount={LOCATIONS.the_wharf.hotspots.length}
+                          compact
+                          onClick={() => handleStopClick('the_wharf')}
+                        />
+                      </div>
+                    </div>
+
+                    {/* CENTER COLUMN: The Boardwalk slightly staggered above The Wharf */}
+                    <div className="flex flex-col items-center justify-end -translate-y-1.5">
                       <MapStopTile
                         id="boardwalk"
                         label="The Boardwalk"
@@ -588,10 +656,13 @@ export function SantaCruzMapView({
                         unlocked={isUnlocked('boardwalk')}
                         showAll={showAll}
                         badgeCount={LOCATIONS.boardwalk.hotspots.length}
+                        compact
                         onClick={() => handleStopClick('boardwalk')}
                       />
                     </div>
-                    <div className="-translate-y-8">
+
+                    {/* RIGHT COLUMN: Train Trestles close to seashore, staggered slightly higher */}
+                    <div className="flex flex-col items-center justify-end -translate-y-5">
                       <MapStopTile
                         id="train_trestles"
                         label="Train Trestles"
@@ -599,6 +670,7 @@ export function SantaCruzMapView({
                         unlocked={isUnlocked('train_trestles')}
                         showAll={showAll}
                         badgeCount={LOCATIONS.train_trestles.hotspots.length}
+                        compact
                         onClick={() => handleStopClick('train_trestles')}
                       />
                     </div>
@@ -612,41 +684,53 @@ export function SantaCruzMapView({
               {/* PANEL 3: EAST SIDE */}
               <div className="w-1/3 h-full flex flex-col justify-between bg-[#d5e5be] relative overflow-hidden">
                 {/* Scattered redwoods */}
-                <RedwoodTree className="absolute top-14 left-8 w-8 h-8" />
-                <RedwoodTree className="absolute top-20 right-9 w-8 h-8" />
-                <RedwoodTree className="absolute top-36 left-28 w-7 h-7" />
-                <RedwoodTree className="absolute top-44 right-24 w-7 h-7" />
+                <RedwoodTree className="absolute top-14 left-6 w-8 h-8" />
+                <RedwoodTree className="absolute top-18 right-8 w-8 h-8" />
+                <RedwoodTree className="absolute top-48 left-12 w-7 h-7" />
+                <RedwoodTree className="absolute top-52 right-16 w-7 h-7" />
 
-                <div className="flex-1 flex flex-col items-center justify-end pb-8 px-4 relative z-10">
-                  {showEastSpots ? (
-                    <div className="flex flex-col items-center gap-5 w-full">
-                      <StreetSign label="East Cliff Dr" />
-                      <div className="flex items-end justify-around w-full gap-4">
-                        <MapStopTile
-                          id="gaggle_lodge"
-                          label="Order of the Gaggle"
-                          tileBg="#f0e2f7"
-                          unlocked={isUnlocked('gaggle_lodge')}
-                          showAll={showAll}
-                          badgeCount={LOCATIONS.gaggle_lodge.hotspots.length}
-                          onClick={() => handleStopClick('gaggle_lodge')}
-                        />
-                        {(isUnlocked('harbor') || showAll) && (
-                          <MapStopTile
-                            id="harbor"
-                            label="Harbor"
-                            tileBg="#d7ecf2"
-                            unlocked={isUnlocked('harbor')}
-                            showAll={showAll}
-                            badgeCount={LOCATIONS.harbor.hotspots.length}
-                            onClick={() => handleStopClick('harbor')}
-                          />
-                        )}
-                      </div>
+                <div className="flex-1 flex flex-col items-center justify-between pt-12 pb-0 px-4 relative z-10">
+                  {/* Higher up on East Side: Order of the Gaggle */}
+                  <div className="flex flex-col items-center gap-3">
+                    <StreetSign label="East Cliff Dr" />
+                    <MapStopTile
+                      id="gaggle_lodge"
+                      label="Order of the Gaggle"
+                      tileBg="#f0e2f7"
+                      unlocked={isUnlocked('gaggle_lodge')}
+                      showAll={showAll}
+                      badgeCount={LOCATIONS.gaggle_lodge.hotspots.length}
+                      onClick={() => handleStopClick('gaggle_lodge')}
+                    />
+                  </div>
+
+                  {/* Staggered water's edge: greyed-out Lighthouse (lower left) beside Harbor (higher right) */}
+                  <div className="flex items-end justify-around w-full gap-4 -mb-14 sm:-mb-16">
+                    <div className="translate-y-1">
+                      <MapStopTile
+                        id="west_cliff"
+                        label="Lighthouse"
+                        tileBg="#cfd4d8"
+                        unlocked={false}
+                        showAll={true}
+                        compact
+                        forceDisabled
+                        onClick={() => handleStopClick('west_cliff')}
+                      />
                     </div>
-                  ) : (
-                    <EmptyRegionCard regionName="East Side" />
-                  )}
+                    <div className="-translate-y-6">
+                      <MapStopTile
+                        id="harbor"
+                        label="Harbor"
+                        tileBg="#d7ecf2"
+                        unlocked={isUnlocked('harbor')}
+                        showAll={showAll}
+                        badgeCount={LOCATIONS.harbor.hotspots.length}
+                        compact
+                        onClick={() => handleStopClick('harbor')}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <MontereyBayFooter />

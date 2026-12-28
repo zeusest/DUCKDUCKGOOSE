@@ -44,9 +44,13 @@ export const INITIAL_LOCATIONS: LocationId[] = [
   'days_market',
   'video_store',
   'record_store',
+  'harbor',
   'gaggle_lodge',
   'boardwalk',
   'train_trestles',
+  'the_wharf',
+  'surf_bowl',
+  'surf_shop',
 ];
 
 export const NPCS: Record<NpcId, NpcProfile> = {
@@ -430,7 +434,7 @@ export const LOCATIONS: Record<LocationId, GameLocation> = {
   record_store: {
     id: 'record_store',
     name: 'Record Store',
-    neighborhood: 'Seabright',
+    neighborhood: 'West Side',
     placesQuery: 'Streetlight Records Santa Cruz CA',
     tagline: 'Crates of vinyl, cassettes & 1996 Santa Cruz sound',
     description:
@@ -475,7 +479,8 @@ export const LOCATIONS: Record<LocationId, GameLocation> = {
     sceneTint: '#224957',
     npcId: 'salty',
     phoneNumber: '555-0173',
-    unlockHint: 'Pop open “The Lost Boys” VHS box inside your Inventory.',
+    startsUnlocked: true,
+    unlockHint: 'Already open on your East Side map near the water!',
     hotspots: [
       {
         id: 'harbor_dock_post',
@@ -499,7 +504,6 @@ export const LOCATIONS: Record<LocationId, GameLocation> = {
           'Quiet afternoon across the bay. Whatever theatrical madness is brewing tonight, the whole town is invited.',
         opossumLine:
           'I love this little town, Eagle. Strange as a three-legged seagull, bless it.',
-        unlocksLocation: 'west_cliff',
       },
     ],
   },
@@ -622,16 +626,88 @@ export const LOCATIONS: Record<LocationId, GameLocation> = {
       },
     ],
   },
+  the_wharf: {
+    id: 'the_wharf',
+    name: 'The Wharf',
+    neighborhood: 'Seabright',
+    placesQuery: 'Santa Cruz Wharf CA',
+    tagline: 'Wooden planks, barking sea lions, and chowder steam',
+    description:
+      'Old timber pilings creak over Monterey Bay while sea lions sunbathe below the railings and salt wind sweeps past the bait shops.',
+    sceneTint: '#2b4a5e',
+    startsUnlocked: true,
+    unlockHint: 'Already open at the bottom-left of Midtown!',
+    hotspots: [
+      {
+        id: 'wharf_railings',
+        label: 'Peek Over the Sea Lion Railings',
+        xPercent: 48,
+        yPercent: 56,
+        eagleLine:
+          'Half a dozen fat sea lions barking like grumpy stage directors—none of them wearing a monocle, though.',
+        opossumLine:
+          'Bless ’em! They sound just like the parish choir before coffee.',
+      },
+    ],
+  },
+  surf_bowl: {
+    id: 'surf_bowl',
+    name: 'Surf Bowl',
+    neighborhood: 'Seabright',
+    placesQuery: 'Surf Bowl Santa Cruz CA',
+    tagline: 'Retro lanes, neon waves, and rented two-tone shoes',
+    description:
+      'Classic Santa Cruz bowling lanes humming with clattering pins, warm pretzel butter, and 1996 arcade chimes right up from the wharf.',
+    sceneTint: '#3e2d5c',
+    startsUnlocked: true,
+    unlockHint: 'Already open above The Wharf in Midtown!',
+    hotspots: [
+      {
+        id: 'surf_bowl_scoreboard',
+        label: 'Check the Lane 4 Scoresheet',
+        xPercent: 52,
+        yPercent: 48,
+        eagleLine:
+          'Someone bowled under the initials “G.O.G.” — three strikes, two gutters, and a doodle of a top hat.',
+        opossumLine:
+          'Bet those webbed feet give him mighty fine follow-through!',
+      },
+    ],
+  },
+  surf_shop: {
+    id: 'surf_shop',
+    name: 'Surf Shop',
+    neighborhood: 'West Side',
+    placesQuery: 'Steamer Lane Supply Santa Cruz CA',
+    tagline: 'Fresh wax, neoprene wetsuits, and West Side swell charts',
+    description:
+      'Pine rafters lined with bright twin-fin boards, coconut surf wax, and sun-faded stickers from every break along the coast.',
+    sceneTint: '#235963',
+    startsUnlocked: true,
+    unlockHint: 'Already open on your West Side map!',
+    hotspots: [
+      {
+        id: 'surf_shop_rack',
+        label: 'Inspect the Swimwear & Goggles Bin',
+        xPercent: 50,
+        yPercent: 52,
+        eagleLine:
+          'Coconut wax, bright yellow fins, and a chalk sign reading: “Swell up at dusk — watch for theatrical geese near the cliff.”',
+        opossumLine:
+          'Smells like summer vacation in here, Eagle!',
+      },
+    ],
+  },
   west_cliff: {
     id: 'west_cliff',
-    name: 'West Cliff & Lighthouse',
-    neighborhood: 'West Side',
-    placesQuery: 'Santa Cruz Surfing Museum Lighthouse West Cliff CA',
+    name: 'Lighthouse',
+    neighborhood: 'East Side',
+    placesQuery: 'Walton Lighthouse Santa Cruz CA',
     tagline: 'Golden cliffs, surf breaks, and quiet town views',
     description:
-      'Waves roll under the point while surfers drift below the brick lighthouse. Everyone always talked about leaving this town—until they stood right here.',
+      'Waves roll under the jetty below the brick lighthouse. Everyone always talked about leaving this town—until they stood right here.',
     sceneTint: '#2c4654',
-    unlockHint: 'Gaze out from the Santa Cruz Harbor jetty.',
+    unlockHint: 'The Lighthouse is closed off for now—you can’t head down there yet.',
     hotspots: [
       {
         id: 'lighthouse_bench',

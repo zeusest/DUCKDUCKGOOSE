@@ -217,6 +217,85 @@ export function TrainTrestlesIcon({ className = 'w-full h-full' }: { className?:
   );
 }
 
+export function TheWharfIcon({ className = 'w-full h-full' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
+      {/* Extruded shadow */}
+      <rect x="18" y="24" width="88" height="76" rx="10" fill="#3a1a55" stroke="#18101c" strokeWidth="4.5" />
+      {/* Sky backdrop */}
+      <rect x="12" y="18" width="88" height="76" rx="10" fill="#d7ecf2" stroke="#18101c" strokeWidth="4.5" />
+      {/* Ocean water */}
+      <path d="M14 68 Q34 60 56 68 T98 66 V92 H14 Z" fill="#4f95ad" stroke="#18101c" strokeWidth="3" />
+      {/* Timber pier pilings */}
+      <rect x="24" y="54" width="9" height="32" rx="2" fill="#6b4226" stroke="#18101c" strokeWidth="3" />
+      <rect x="52" y="54" width="9" height="32" rx="2" fill="#6b4226" stroke="#18101c" strokeWidth="3" />
+      <rect x="80" y="54" width="9" height="32" rx="2" fill="#6b4226" stroke="#18101c" strokeWidth="3" />
+      {/* Wharf deck */}
+      <rect x="12" y="48" width="88" height="10" rx="2.5" fill="#b88450" stroke="#18101c" strokeWidth="3.5" />
+      {/* Little red-and-white wharf bait shack */}
+      <rect x="28" y="30" width="32" height="18" rx="2" fill="#f6efe0" stroke="#18101c" strokeWidth="3" />
+      <polygon points="24,31 44,20 64,31" fill="#c94b4b" stroke="#18101c" strokeWidth="3" strokeLinejoin="round" />
+      {/* Hanging life ring */}
+      <circle cx="77" cy="40" r="8" fill="#f6efe0" stroke="#18101c" strokeWidth="3" />
+      <circle cx="77" cy="40" r="3.5" fill="#d7ecf2" stroke="#c94b4b" strokeWidth="2.5" />
+    </svg>
+  );
+}
+
+export function SurfBowlIcon({ className = 'w-full h-full' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
+      {/* Extruded shadow */}
+      <rect x="18" y="24" width="88" height="76" rx="10" fill="#3a1a55" stroke="#18101c" strokeWidth="4.5" />
+      {/* Tile backdrop */}
+      <rect x="12" y="18" width="88" height="76" rx="10" fill="#f5e6d3" stroke="#18101c" strokeWidth="4.5" />
+      {/* Stylized bowling pin */}
+      <path
+        d="M54 26 C54 22 66 22 66 26 C66 32 62 35 63 40 C68 48 73 59 71 78 C70 83 50 83 49 78 C47 59 52 48 57 40 C58 35 54 32 54 26 Z"
+        fill="#fcf8ef"
+        stroke="#18101c"
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
+      {/* Classic red pin stripes */}
+      <rect x="54.5" y="38" width="11" height="4.5" rx="1" fill="#c92a2a" />
+      <rect x="53.5" y="45" width="13" height="3.5" rx="1" fill="#c92a2a" />
+      {/* Bright ocean-teal bowling ball */}
+      <circle cx="39" cy="67" r="19" fill="#2b8fa3" stroke="#18101c" strokeWidth="4.5" />
+      {/* Ball glossy highlight */}
+      <path d="M29 58 Q33 52 41 53" fill="none" stroke="#a6e3ef" strokeWidth="3.5" strokeLinecap="round" />
+      {/* Three finger holes */}
+      <circle cx="43" cy="60" r="2.6" fill="#18101c" />
+      <circle cx="48" cy="65" r="2.6" fill="#18101c" />
+      <circle cx="41" cy="68" r="2.6" fill="#18101c" />
+    </svg>
+  );
+}
+
+export function SurfShopIcon({ className = 'w-full h-full' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
+      {/* Extruded shadow */}
+      <rect x="18" y="24" width="88" height="76" rx="10" fill="#3a1a55" stroke="#18101c" strokeWidth="4.5" />
+      {/* Sunny coastal backdrop */}
+      <rect x="12" y="18" width="88" height="76" rx="10" fill="#d9f0ef" stroke="#18101c" strokeWidth="4.5" />
+      {/* Sandy base */}
+      <path d="M14 76 Q56 68 98 76 V92 H14 Z" fill="#ebd28b" stroke="#18101c" strokeWidth="3" />
+      {/* Bright coral tilted surfboard */}
+      <g transform="rotate(14 68 56)">
+        <ellipse cx="68" cy="56" rx="12" ry="31" fill="#e86f51" stroke="#18101c" strokeWidth="4" />
+        <line x1="68" y1="26" x2="68" y2="86" stroke="#fcf8ef" strokeWidth="3" />
+      </g>
+      {/* Classic golden-yellow front surfboard */}
+      <g transform="rotate(-12 46 56)">
+        <ellipse cx="46" cy="56" rx="13" ry="33" fill="#f4c44e" stroke="#18101c" strokeWidth="4" />
+        <line x1="46" y1="24" x2="46" y2="88" stroke="#2b8fa3" strokeWidth="4.5" />
+        <path d="M35 50 H57" stroke="#fcf8ef" strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
+
 export function LocationCartoonIcon({
   id,
   className = 'w-full h-full',
@@ -241,6 +320,12 @@ export function LocationCartoonIcon({
       return <BoardwalkIcon className={className} />;
     case 'train_trestles':
       return <TrainTrestlesIcon className={className} />;
+    case 'the_wharf':
+      return <TheWharfIcon className={className} />;
+    case 'surf_bowl':
+      return <SurfBowlIcon className={className} />;
+    case 'surf_shop':
+      return <SurfShopIcon className={className} />;
     case 'west_cliff':
       return <WestCliffIcon className={className} />;
   }

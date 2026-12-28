@@ -9,6 +9,9 @@ export type LocationId =
   | 'gaggle_lodge'
   | 'boardwalk'
   | 'train_trestles'
+  | 'the_wharf'
+  | 'surf_bowl'
+  | 'surf_shop'
   | 'west_cliff';
 
 export type NpcId = 'barnaby' | 'ricky' | 'otis' | 'salty' | 'goose';
